@@ -15,7 +15,7 @@ All libraries follow the same principles:
 | [gcc](https://github.com/wagiminator/MCU-Templates/tree/main/Libraries/gcc) | GCC (avr-gcc, arm-none-eabi-gcc, riscv-none-elf-gcc) | ATtiny, ATSAMD, CH32V, CH32X, PY32F, STM32 |
 | [sdcc](https://github.com/wagiminator/MCU-Templates/tree/main/Libraries/sdcc) | SDCC | 8051-based: CH55x, STC8H |
 
-Most libraries are written in portable C and exist in both folders. The SDCC versions differ only in the default pin names (e.g. P14 instead of PA4) and in the I2C library include. *oled_term* and *nrf24l01* have their own SDCC versions that use XRAM (`__xdata`) for their buffers.
+Most libraries are written in portable C and exist in both folders. The SDCC versions differ only in the default pin names (e.g. P14 instead of PA4) and in the I2C library include. *oled_term* and *nrf24l01* have their own SDCC versions that use XRAM (`__xdata`) for their buffers. The graphics libraries and *fat* are only available for GCC, as they need more memory than the small 8051 models offer.
 
 ## Libraries
 ### Sensors
@@ -71,6 +71,8 @@ Most libraries are written in portable C and exist in both folders. The SDCC ver
 | Library | Interface | gcc | sdcc | Description |
 |:-|:-|:-:|:-:|:-|
 | eeprom_24c | I2C | ✓ | ✓ | 24C01 ... 24C512 EEPROMs and FM24C/MB85RC FRAMs |
+| fat | SPI | ✓ | | FAT16/FAT32 file system for SD cards: sorted directory listing, long names, read, write and delete files (needs *sd*) |
+| sd | SPI | ✓ | ✓ | SD/SDHC/SDXC and microSD cards in SPI mode, 512-byte sector read and write |
 | w25q | SPI | ✓ | ✓ | W25Qxx and compatible SPI NOR flash (up to 16MB) |
 
 ### Miscellaneous
@@ -82,7 +84,7 @@ Most libraries are written in portable C and exist in both folders. The SDCC ver
 
 ## Usage
 ### Adding a Library
-1. Copy the *.c* and *.h* file of the library into the *src* folder of the MCU template. Libraries that build on others (e.g. *ds18b20* needs *onewire*) need these as well.
+1. Copy the *.c* and *.h* file of the library into the *src* folder of the MCU template. Libraries that build on others (e.g. *ds18b20* needs *onewire*, *fat* needs *sd*) need these as well.
 2. Copy the required interface library (e.g. *i2c.c/h* or *spi.c/h*) from the *libraries* folder of the MCU template into the *src* folder (see below).
 3. Adjust the parameters at the beginning of the header file (I2C address, pins, ranges, etc.).
 4. Include the header file in your program and call the init function of the library.
@@ -102,6 +104,43 @@ int main(void) {
 }
 ```
 
+### SD Card and FAT File System
+The *fat* library works with a single 512-byte sector buffer (`FAT_buffer`) and without dynamic memory, it needs about 720 bytes of RAM and 5..7KB of flash including *sd*. Directories are given by their first cluster (0 is the root directory) and are listed sorted (directories first, then alphabetically) without keeping a list in RAM: each step scans the directory again. Long file names are read, new files and directories get 8.3 names. Files are read sector by sector into `FAT_buffer` and written byte by byte, the data is sent directly to the card without a second buffer.
+
+```c
+#include "system.h"
+#include "fat.h"
+
+FAT_entry entry;
+FAT_file  file;
+
+int main(void) {
+  if(FAT_mount()) while(1);         // also initializes SD card and SPI
+
+  // Read a file sector by sector
+  if(FAT_find(0, "CONFIG.TXT", &entry)) {
+    uint16_t len;
+    FAT_open(&file, &entry);
+    while((len = FAT_read(&file))) {
+      // process len bytes in FAT_buffer
+    }
+  }
+
+  // Write a new numbered log file (LOG0001.CSV, LOG0002.CSV, ...) in directory LOGS
+  uint32_t dir = FAT_mkdir(0, "LOGS");          // returns the cluster if it exists
+  uint16_t num = FAT_lastNumber(dir, "LOG") + 1;
+  static char name[] = "LOG0000.CSV";
+  for(uint8_t i = 6; i > 2; i--, num /= 10) name[i] = '0' + num % 10;
+  if(!FAT_create(&file, dir, name)) {
+    FAT_write(&file, (const uint8_t*)"time,value\r\n", 12);
+    FAT_close(&file);               // stores the file size
+  }
+  while(1);
+}
+```
+
+The SD card needs 3.3V supply and signal levels. It must be initialized with an SPI clock of 100..400kHz, after that up to 25MHz are possible. Set the commands for the slow and the fast clock with `SD_SPI_SLOW()` and `SD_SPI_FAST()` in the header of *sd* (e.g. `SPI_setBAUD(7)` and `SPI_setBAUD(1)` for CH32V, `SPI_setPRESC(3)` and `SPI_setPRESC(0)` for ATtiny). If they are left empty, the clock set by `SPI_init()` is used, most cards also accept 0.5..1MHz during the initialization. While a file is being written, the card stays selected between the calls of `FAT_write()` until a sector is complete, so the SPI bus must not be used for other devices in the meantime. Format the cards with FAT16 or FAT32 (exFAT, the default of SDXC cards above 32GB, is not supported). On MCUs with little RAM (e.g. ATtiny814) and with SDCC (CH55x, STC8H), the *sd* library can be used alone to read and write raw sectors.
+
 ### Interface Libraries
 The libraries only use the following functions, which all MCU templates provide in the same way:
 
@@ -116,7 +155,7 @@ The default include can be changed in the header of each library (line with the 
 - **CH32X035**: there is no hardware I2C library, use *i2c_soft.h*.
 - **CH55x, STC8H**: *i2c.h* is a software I2C, the SPI library is header-only.
 - *ssd1306_gfx* uses *i2c_dma.h*, *ssd1306_txt* uses *i2c_tx.h* and *st7735_gfx* uses *spi_tx.h* by default (fast write-only interfaces). These are not available for all MCUs; *i2c.h* or *spi.h* work as well.
-- Set the SPI mode and clock in the SPI library according to the device (most devices use mode 0, the ST77xx displays mode 3).
+- Set the SPI mode and clock in the SPI library according to the device (most devices use mode 0, the ST77xx displays mode 3). SD cards need a slow clock for the initialization (see above).
 
 The I2C or SPI interface is initialized by the init function of the device library if the parameter `xxx_INIT_I2C` or `xxx_INIT_SPI` is set to 1. If several devices share the same bus, set it to 0 for all but one of them, or initialize the bus yourself.
 
@@ -144,12 +183,17 @@ The I2C or SPI interface is initialized by the init function of the device libra
 - [Microchip: MCP4725](https://www.microchip.com/en-us/product/MCP4725)
 - [NXP: PCA9685](https://www.nxp.com/part/PCA9685PW)
 - [Semtech: SX1276](https://semtech.com/products/wireless-rf/lora-core/sx1276)
+- [SD Association: Physical Layer Simplified Specification](https://www.sdcard.org/downloads/pls/)
+- [Microsoft: FAT32 File System Specification](https://download.microsoft.com/download/1/6/1/161ba512-40e2-4cc9-843a-923143f3456c/fatgen103.doc)
+- [ChaN: How to Use MMC/SDC](http://elm-chan.org/docs/mmc/mmc_e.html)
+- [ChaN: FatFs Generic FAT Filesystem Module](http://elm-chan.org/fsw/ff/)
 - [Adafruit: BME280 Library](https://github.com/adafruit/Adafruit_BME280_Library)
 - [David Johnson-Davies: Tiny BME280](https://github.com/technoblogy/tiny-bme280)
 - [Stephen Denne: Tiny4kOLED](https://github.com/datacute/Tiny4kOLED)
 - [Neven Boyanov: ssd1306xled](https://github.com/tinusaur/ssd1306xled)
 - [rc-switch](https://github.com/sui77/rc-switch)
 - [ATtiny412 PocketRadio (RDA5807)](https://github.com/wagiminator/ATtiny412-PocketRadio)
+- [C64 Tapuino (SD card and FAT)](https://github.com/wagiminator/C64-Collection/tree/master/C64_Tapuino)
 
 ## License
 
