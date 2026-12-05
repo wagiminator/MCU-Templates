@@ -1,0 +1,67 @@
+// ===================================================================================
+// Basic I2C Master Functions (write only) for ATmega8/48/88/168/328          * v1.0 *
+// ===================================================================================
+// 2026 by Stefan Wagner:   https://github.com/wagiminator
+
+#include "i2c_tx.h"
+
+// Bit rate: f_SCL = F_CPU / (16 + 2 * TWBR), prescaler 1
+#define I2C_TWBR_CALC   (((F_CPU / I2C_CLKRATE) - 16) / 2)
+#if defined(MCUCSR) && I2C_TWBR_CALC < 10
+  #define I2C_TWBR_VAL  10                        // ATmega8: minimum 10 in master mode
+#elif I2C_TWBR_CALC < 0
+  #define I2C_TWBR_VAL  0                         // fastest possible at low F_CPU
+#else
+  #define I2C_TWBR_VAL  I2C_TWBR_CALC
+#endif
+
+// TWCR bits
+#define I2C_TWINT       (1<<7)                    // interrupt flag
+#define I2C_TWEA        (1<<6)                    // enable acknowledge
+#define I2C_TWSTA       (1<<5)                    // start condition
+#define I2C_TWSTO       (1<<4)                    // stop condition
+#define I2C_TWEN        (1<<2)                    // enable TWI
+#define I2C_TWIE        (1<<0)                    // interrupt enable
+
+// Wait until the current bus operation is finished
+#define I2C_wait()      while(!(I2C_TWCR & I2C_TWINT))
+
+// Init I2C
+void I2C_init(void) {
+  #if I2C_NUM == 0
+  PORTC |= (1<<4) | (1<<5);                       // internal pull-ups on SDA and SCL
+  #else
+  PORTE |= (1<<0) | (1<<1);                       // internal pull-ups on SDA and SCL
+  #endif
+  I2C_TWSR = 0;                                   // prescaler 1
+  I2C_TWBR = I2C_TWBR_VAL;                        // set bit rate
+  I2C_TWCR = I2C_TWEN;                            // enable TWI
+}
+
+// I2C start transmission
+void I2C_start(uint8_t addr) {
+  I2C_TWCR = I2C_TWINT | I2C_TWSTA | I2C_TWEN;    // send START condition
+  I2C_wait();
+  I2C_TWDR = addr;                                // send slave address
+  I2C_TWCR = I2C_TWINT | I2C_TWEN;
+  I2C_wait();
+}
+
+// I2C stop transmission
+void I2C_stop(void) {
+  I2C_TWCR = I2C_TWINT | I2C_TWSTO | I2C_TWEN;    // send STOP condition
+  while(I2C_TWCR & I2C_TWSTO);                    // wait until STOP is sent
+}
+
+// I2C transmit one data byte to the slave, ignore ACK bit
+void I2C_write(uint8_t data) {
+  I2C_TWDR = data;                                // send data byte
+  I2C_TWCR = I2C_TWINT | I2C_TWEN;
+  I2C_wait();
+}
+
+// Send data buffer via I2C bus and stop
+void I2C_writeBuffer(uint8_t* buf, uint16_t len) {
+  while(len--) I2C_write(*buf++);                 // write buffer
+  I2C_stop();                                     // stop transmission
+}
