@@ -1,0 +1,25 @@
+// ===================================================================================
+// User Configurations
+// ===================================================================================
+
+#pragma once
+
+// USB pin definitions
+#define USB_PORT            B         // [B] GPIO port to use with D+, D- and DPU
+#define USB_PIN_DP          4         // [0-5] GPIO number for USB D+ pin
+#define USB_PIN_DM          3         // [0-5] GPIO number for USB D- pin
+//#define USB_PIN_DPU       5         // [0-5] GPIO for feeding the 1.5k pull-up on USB D- pin; comment out if not used / tied to VCC!
+
+// USB configuration descriptor
+#define USB_MAX_POWER_mA    50        // max power in mA 
+
+// USB device descriptor
+#define USB_VENDOR_ID       0x1209    // VID
+#define USB_PRODUCT_ID      0xc003    // PID
+#define USB_DEVICE_VERSION  0x0100    // v1.0 (BCD-format)
+#define USB_LANGUAGE        0x0409    // US English
+
+// USB descriptor strings
+#define MANUF_STR           "wagiminator"
+#define PROD_STR            "HID Media Keyboard"
+#define SERIAL_STR          "ATtiny85HID"

@@ -116,10 +116,32 @@ The *libraries* folder contains optional libraries for the internal peripherals.
 | tc16 | 16-bit timer 1, 3 or 4: periodic timer, 16-bit PWM with adjustable period, period and pulse-width measurement (input capture) |
 | uart | Basic USART0 or USART1 functions (polling, no buffer) |
 | uart_int | USART0 or USART1 with RX interrupt and ring buffer |
+| v-usb/hid_keyboard | Software USB HID keyboard (low-speed USB via bit-banging, based on V-USB) |
+| v-usb/hid_mouse | Software USB HID mouse |
+| v-usb/hid_consumer | Software USB HID consumer control (multimedia keys) |
+| v-usb/hid_joystick | Software USB HID joystick |
+| v-usb/hid_composite | Software USB HID composite device (keyboard, consumer and mouse) |
 
 All I2C, SPI and UART libraries provide functions for buffers with the same API (e.g. `I2C_sendBuffer(addr,buf,len)`, `I2C_getBuffer(addr,buf,len)`, `I2C_writeBuffer(buf,len)`, `I2C_readBuffer(buf,len)`, `SPI_writeBuffer(buf,len)`, `SPI_readBuffer(buf,len)`, `UART_writeBuffer(buf,len)`, `UART_readBuffer(buf,len)`). The *_int* variants transfer write buffers in the background; in this case the buffer must not be changed until the respective `..._busy()` function returns 0.
 
 Libraries that use the same peripheral cannot be combined, e.g. *millis* with `MIL_TIMER = 0` and *pwm* with timer 0 (channels 0 and 1), *pwm* with timer 1 and *tc16* with `TC16_NUM = 1`, *rtc* and *millis* with `MIL_TIMER = 2`, or *uart*, *uart_int*, *debug_serial* and *spi_usart* on the same USART. The UART libraries select the double-speed mode automatically and show a warning if the BAUD rate error is above 2.5% (e.g. 115200 BAUD at 8MHz); the default is 38400 BAUD.
+
+### Notes on the V-USB Libraries
+The ATmega48/88/168/328 has no USB peripheral. The libraries in the *v-usb* folder implement a low-speed USB HID device in software. They are based on [V-USB](https://github.com/obdev/v-usb) by OBJECTIVE DEVELOPMENT Software GmbH and have the same structure and API as the V-USB libraries of the [CH32V003 template](https://github.com/wagiminator/MCU-Templates/tree/main/CH32V003): all hardware-specific code is in *usb_handler.h/.c/.S* (the V-USB driver with the configuration derived from *config.h*), the descriptors are in *usb_descr.h*, the class functions in *usb_\<class\>.h/.c*.
+- Copy all files of a library (including the assembler file *usb_handler.S*) into the *src* folder.
+- Set the USB pins in *config.h*. The default is D+ on PD2 (INT0) and D- on PD7. D+ on PD3 uses INT1, every other pin the pin change interrupt of the port (B, C or D). D+ and D- must be on the same port.
+- D- needs a 1.5k pull-up resistor (either to VCC or to the GPIO defined by `USB_PIN_DPU`).
+- The USB data lines need 3.3V levels: either supply the MCU with 3.3V (note the maximum clock frequency at this voltage in the datasheet) or use 5V with 3.6V zener diodes on D+ and D-.
+- `F_CPU` must be 12MHz, 16MHz or 20MHz from an external crystal (e.g. `F_CPU` and `CLKSRC` = 16000000 and `LFUSE = 0xFF` in the makefile). The receiver of V-USB tolerates only small clock deviations, so the internal RC oscillator cannot be used.
+- The ATmega8 is not supported: the libraries call `usbPoll()` of V-USB from the watchdog interrupt, which the ATmega8 does not have. The library for the ATmega48 fits into its 4KB flash (about 2 to 2.7KB with a small example program).
+- `usbPoll()` is called by the watchdog interrupt every 16ms, so the main program does not have to call it. The class functions (e.g. `KBD_press()`) only store the new report, it is sent with the next poll. The type and print functions wait until the host has fetched the report (at most 100ms per report). Since a control request (e.g. during the enumeration) is handled by `usbPoll()`, the host has to wait up to 16ms for each answer.
+- `usb_configured()` returns 1 when the host has configured the device, e.g. `while(!usb_configured());` before the first key press.
+- The USB interrupt must be able to start at any time with a short delay (interrupts disabled for at most 25 clock cycles at 12MHz, see the comments in *usb_handler.S*). Other interrupt routines must therefore enable the interrupts again at their beginning (`ISR(..., ISR_NOBLOCK)`). The interrupt-driven libraries of this template (e.g. *millis*, *uart_int*, *i2c_slave*) do not do this and can disturb the USB communication, as can the libraries that disable interrupts (*neo*) while they are active.
+- The watchdog interrupt (`WDT_vect`) and the pin change interrupt of the USB port (if D+ is not on INT0/INT1) are used by the libraries, so the `WDT_...` functions of the template cannot be used.
+- The bus reset of the host (at least 10ms) is detected by the poll every 16ms, so a short reset can be missed. The device then keeps its old address until the host repeats the reset.
+- The keyboard LEDs (`KBD_getState()`) are set by the host with a SET_REPORT request on the control endpoint (there is no interrupt OUT endpoint).
+- VID/PID and the strings can be set in *config.h*. The default VID/PID 0x1209/0xc003 is the same as in the CH32V003 libraries.
+- License: V-USB is distributed under the GNU GPL v2 or v3. A firmware that uses the *v-usb* libraries must therefore also be distributed under the GPL (see the header of *usb_handler.h*). The other files of this template are CC BY-SA 3.0.
 
 Most of the external device libraries in the [Libraries](https://github.com/wagiminator/MCU-Templates/tree/main/Libraries) folder (sensors, displays, memory, radio) work directly with the I2C and SPI libraries of this template. Libraries that include *i2c_dma* or *spi_tx* must be changed to *i2c* or *spi*.
 
@@ -225,8 +247,10 @@ Flashing via ISP erases the bootloader.
 - `ADC_read_VDD()` measures the internal bandgap reference (1.1V, ATmega8: 1.3V) with AVCC as reference and returns the supply voltage in mV. The bandgap voltage varies by +/-10% from chip to chip.
 - `ID_DEV_read()` reads the signature on the P/PA/PB devices; on the other devices it returns the signature of the selected device. The PB devices have a unique serial number (`ID_SER_read(n)`).
 - The NeoPixel library requires `F_CPU` >= 8MHz.
-- The template has no V-USB libraries. [V-USB](https://www.obdev.at/products/vusb/index.html) was originally developed for these chips and can be used directly (see [VUSB-AVR](https://github.com/wagiminator/VUSB-AVR)).
 - The AVCC pin must also be connected to the supply voltage (also when the ADC is not used).
+
+## Testing
+The V-USB libraries were tested in the simulator [simavr](https://github.com/buserror/simavr) with a simulated low-speed USB host at bit level (NRZI coding, bit stuffing, CRC5/CRC16, keep-alive every 1ms, bus reset, control transfers with retries like a real host, interrupt endpoint) on the ATmega328P at 12, 16 and 20MHz, the ATmega168 at 20MHz and the ATmega88 at 12MHz, with D+ on INT0, INT1 and pin change interrupts of port B and C, with and without `USB_PIN_DPU`: enumeration, all descriptors, SET_CONFIGURATION, SET_IDLE, GET_REPORT, the reports of each class and the keyboard LEDs via SET_REPORT. The libraries have not been tested with a real USB host yet.
 
 ## Development Boards
 - [ATmega Development Board (DIP)](https://github.com/wagiminator/AVR-Development-Boards/tree/master/ATmega_DevBoard_DIP) (ATmega8/168/328 in DIP package)
@@ -243,7 +267,8 @@ Flashing via ISP erases the bootloader.
 - [AVR Development Boards](https://github.com/wagiminator/AVR-Development-Boards)
 - [MiniCore](https://github.com/MCUdude/MiniCore)
 - [AVR-LibC](https://github.com/avrdudes/avr-libc) (source of the ATmega328PB device files)
-- [V-USB](https://www.obdev.at/products/vusb/index.html)
+- [V-USB](https://github.com/obdev/v-usb) (software USB driver by OBJECTIVE DEVELOPMENT, GPL)
+- [VUSB-AVR](https://github.com/wagiminator/VUSB-AVR) (projects with V-USB)
 - [Microchip: ATmega328P](https://www.microchip.com/en-us/product/ATmega328P)
 - [Microchip: ATmega328PB](https://www.microchip.com/en-us/product/ATmega328PB)
 - [Microchip: ATmega168PB](https://www.microchip.com/en-us/product/ATmega168PB)
@@ -255,5 +280,7 @@ Flashing via ISP erases the bootloader.
 ![license.png](https://i.creativecommons.org/l/by-sa/3.0/88x31.png)
 
 This work is licensed under the Creative Commons Attribution-ShareAlike 3.0 Unported License ([CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)).
+
+The files *usb_handler.h/.c/.S* in *libraries/v-usb* contain V-USB by OBJECTIVE DEVELOPMENT Software GmbH and are licensed under the GNU GPL v2 or v3 (see the file headers).
 
 The device support files in *template/avr* are part of [AVR-LibC](https://github.com/avrdudes/avr-libc) (modified BSD license, header file: Microchip license, see the file headers).

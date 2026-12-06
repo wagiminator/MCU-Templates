@@ -83,8 +83,13 @@ The *libraries* folder contains optional libraries for the internal peripherals.
 | spi_soft | Software SPI master (bit-banging) on any pins | 118 | 0 |
 | tc1 | High-speed timer 1: periodic timer, PWM with adjustable period, 64MHz PLL clock, complementary outputs with dead time | 74 | 0 |
 | uart_soft | Full-duplex software UART using timer 0 (TX on PB1 via OC0B, RX on any pin, interrupt-driven with ring buffer) | 508 | 6 + `UART_RXBUF` |
+| v-usb/hid_keyboard | Software USB HID keyboard (low-speed USB via bit-banging, based on V-USB) | 2722* | 76* |
+| v-usb/hid_mouse | Software USB HID mouse | 2398* | 69* |
+| v-usb/hid_consumer | Software USB HID consumer control (multimedia keys) | 2282* | 67* |
+| v-usb/hid_joystick | Software USB HID joystick | 2280* | 68* |
+| v-usb/hid_composite | Software USB HID composite device (keyboard, consumer and mouse) | 3016* | 86* |
 
-Flash and SRAM in bytes for the ATtiny85 with all functions of the library compiled (`-Os`); unused functions are removed by the linker. The print functions are only linked if they are used, `printf` (`DEBUG_printf`, `UART_printf`) needs about 1KB of flash and 60 bytes of stack. On the ATtiny25 with 128 bytes of SRAM, use the simple print functions (`DEBUG_printD()`, `DEBUG_printB()`, ...) instead of `printf`. The string constants also take up SRAM.
+Flash and SRAM in bytes for the ATtiny85 with all functions of the library compiled (`-Os`); unused functions are removed by the linker. \*V-USB libraries: complete small example program at 16.5MHz (USB driver, descriptors, oscillator calibration and a few calls of the class functions), plus the stack. The V-USB libraries do not fit into the ATtiny25 (2KB flash). The print functions are only linked if they are used, `printf` (`DEBUG_printf`, `UART_printf`) needs about 1KB of flash and 60 bytes of stack. On the ATtiny25 with 128 bytes of SRAM, use the simple print functions (`DEBUG_printD()`, `DEBUG_printB()`, ...) instead of `printf`. The string constants also take up SRAM.
 
 All I2C, SPI and UART libraries provide functions for buffers with the same API (e.g. `I2C_sendBuffer(addr,buf,len)`, `I2C_getBuffer(addr,buf,len)`, `I2C_writeBuffer(buf,len)`, `I2C_readBuffer(buf,len)`, `SPI_writeBuffer(buf,len)`, `SPI_readBuffer(buf,len)`, `UART_writeBuffer(buf,len)`, `UART_readBuffer(buf,len)`). The USI *i2c* library additionally returns the ACK bit of the slave in `I2C_start()` and `I2C_write()` (0: ACK, 1: NACK).
 
@@ -92,7 +97,8 @@ Libraries that use the same peripheral cannot be combined:
 - USI: *spi*, *i2c* and *i2c_slave*
 - timer 0: *uart_soft*, *pwm* channels 0 and 1, *millis* with `MIL_TIMER = 0`
 - timer 1: *tc1*, *pwm* channel 2, *millis* with `MIL_TIMER = 1` (default)
-- pin change interrupt: *uart_soft* uses `PCINT0_vect`
+- pin change interrupt: *uart_soft* uses `PCINT0_vect`, the *v-usb* libraries too (unless D+ is on PB2/INT0)
+- watchdog: the *v-usb* libraries use the watchdog interrupt (`WDT_vect`), so the `WDT_...` functions of the template cannot be used
 
 How some of the libraries work:
 - **uart_soft**: Timer 0 runs freely with prescaler 8. Each TX bit is put out by the compare match unit B (OC0B on PB1) at the exact time, the interrupt only prepares the next bit. The start bit of a received character is detected by the pin change interrupt, then all bits are sampled in their middle by compare match A. The interrupt latency therefore does not affect the bit timing, and sending and receiving work at the same time. `UART_BAUD` must give 48 to 255 timer ticks per bit, e.g. 4800 to 19200 BAUD at 8MHz and 9600 to 38400 BAUD at 16MHz.
@@ -103,6 +109,22 @@ How some of the libraries work:
 - **tc1**: Timer 1 can be clocked by the system clock or by the PLL (64MHz, or 32MHz in low-speed mode for supply voltages below 2.7V); the PLL runs from the internal RC oscillator. The PWM has 8 bits with an adjustable TOP value (OCR1C), e.g. 250kHz with TOP = 255 or 640kHz with TOP = 99 at 64MHz.
 
 Silicon erratum (ATtiny25/45/85 revisions B and C): the PWM output OC1B only works if the COM1A bits are set to the same mode as the COM1B bits. If you have such a chip, set `PWM_OC1B_FIX` (pwm) or `TC1_OC1B_FIX` (tc1) to 1. PB1 is then also driven by timer 1 and cannot be used for other outputs (e.g. PWM channel 1).
+
+### Notes on the V-USB Libraries
+The ATtiny45/85 has no USB peripheral. The libraries in the *v-usb* folder implement a low-speed USB HID device in software. They are based on [V-USB](https://github.com/obdev/v-usb) by OBJECTIVE DEVELOPMENT Software GmbH and have the same structure and API as the V-USB libraries of the [CH32V003 template](https://github.com/wagiminator/MCU-Templates/tree/main/CH32V003): all hardware-specific code is in *usb_handler.h/.c/.S* (the V-USB driver with the configuration derived from *config.h*), the descriptors are in *usb_descr.h*, the class functions in *usb_\<class\>.h/.c*.
+- Copy all files of a library (including the assembler file *usb_handler.S*) into the *src* folder.
+- Set the USB pins in *config.h*. The default is D+ on PB4 and D- on PB3 (as on the Digispark). D+ on PB2 uses INT0, every other pin the pin change interrupt.
+- D- needs a 1.5k pull-up resistor (either to VCC or to the GPIO defined by `USB_PIN_DPU`).
+- The USB data lines need 3.3V levels: either supply the MCU with 3.3V (note the maximum clock frequency at this voltage in the datasheet) or use 5V with 3.6V zener diodes on D+ and D- (as on the Digispark).
+- `F_CPU` must be 16.5MHz (recommended), 16MHz, 12MHz or 20MHz. 16.5MHz and 16MHz run from the PLL with the internal RC oscillator: set `F_CPU` and `CLKSRC` to 16500000 (or 16000000) and `LFUSE = 0xE1` in the makefile (`board_build.f_cpu = 16500000L` and `board_fuses.lfuse = 0xE1` in platformio.ini). 12MHz and 20MHz need an external crystal; the receiver of V-USB then tolerates only small clock deviations.
+- With the PLL clock, the library calibrates the RC oscillator (`OSCCAL`) to the 1ms frames of the host: a binary search over `OSCCAL` with one frame measurement per step (9ms, interrupts disabled). It is started immediately at the end of each USB bus reset, while the host only sends keep-alive pulses. The result is only accepted if the frame length is within 1% of the target; otherwise the old value is restored. Until the calibration succeeds or the device is configured, it is repeated every 64ms by the watchdog interrupt (e.g. if the reset was missed, see below), at most 4 times after a reset; attempts without keep-alive pulses on the bus (e.g. no host) take only 2ms and are not counted.
+- `usbPoll()` of V-USB is called by the watchdog interrupt every 16ms, so the main program does not have to call it. The class functions (e.g. `KBD_press()`) only store the new report, it is sent with the next poll. The type and print functions wait until the host has fetched the report (at most 100ms per report). Since a control request (e.g. during the enumeration) is handled by `usbPoll()`, the host has to wait up to 16ms for each answer.
+- `usb_configured()` returns 1 when the host has configured the device, e.g. `while(!usb_configured());` before the first key press.
+- The USB interrupt must be able to start at any time with a short delay (interrupts disabled for at most 52 clock cycles at 16.5MHz, 25 at 12MHz, see the comments in *usb_handler.S*). Other interrupt routines must therefore enable the interrupts again at their beginning (`ISR(..., ISR_NOBLOCK)`). The interrupt-driven libraries of this template (*millis*, *uart_soft*, *i2c_slave*) do not do this and can disturb the USB communication, as can the libraries that disable interrupts (*debug_serial*, *neo*) while they are active.
+- The bus reset of the host (at least 10ms) is detected by the poll every 16ms, so a short reset can be missed. The device then keeps its old address until the host repeats the reset. When a reset is detected, the watchdog interrupt waits for its end (and calibrates the oscillator), the main program is stopped meanwhile.
+- The keyboard LEDs (`KBD_getState()`) are set by the host with a SET_REPORT request on the control endpoint (there is no interrupt OUT endpoint).
+- VID/PID and the strings can be set in *config.h*. The default VID/PID 0x1209/0xc003 is the same as in the CH32V003 libraries.
+- License: V-USB is distributed under the GNU GPL v2 or v3. A firmware that uses the *v-usb* libraries must therefore also be distributed under the GPL (see the header of *usb_handler.h*). The other files of this template are CC BY-SA 3.0.
 
 Most of the external device libraries in the [Libraries](https://github.com/wagiminator/MCU-Templates/tree/main/Libraries) folder (sensors, displays, memory, radio) work with the I2C and SPI libraries of this template. Libraries that include *i2c_dma* or *spi_tx* must be changed to *i2c* or *spi*. Note the small memory of these chips: libraries with large buffers (e.g. a frame buffer for an OLED) do not fit.
 
@@ -202,10 +224,11 @@ Circuits on PB0, PB1, PB2 and PB5 must not load the ISP signals too much during 
 - `ADC_read_TEMP()` uses the typical values of the datasheet (1.12 LSB/°C, 300 LSB at 25°C), the accuracy is about +/-10°C without calibration.
 - For differential measurements with `ADC_bipolar()`, the result is a 10-bit two's complement value: `((int16_t)(ADC_read() << 6)) >> 6`.
 - The NeoPixel library requires `F_CPU` >= 8MHz.
-- The template has no V-USB libraries. [V-USB](https://www.obdev.at/products/vusb/index.html) works with these chips at 16.5MHz from the PLL with calibrated RC oscillator (e.g. Digispark, see [VUSB-AVR](https://github.com/wagiminator/VUSB-AVR)).
 
 ## Testing
 The libraries were tested in the simulator [simavr](https://github.com/buserror/simavr) (ATtiny25, 45 and 85 at 1, 8, 16 and 20MHz) with a test harness that emulates the external devices on the pins: serial receiver and transmitter, SPI slave (modes 0 to 3), I2C slave (EEPROM) and I2C master, NeoPixel decoder, voltages for the ADC and the comparator. simavr does not simulate the PLL, the dead time generator and the complementary outputs of timer 1; these functions were checked at register level. They have not been tested on real hardware yet.
+
+The V-USB libraries were tested with a simulated low-speed USB host at bit level (NRZI coding, bit stuffing, CRC5/CRC16, keep-alive every 1ms, bus reset, control transfers with retries like a real host, interrupt endpoint) on the ATtiny85 and ATtiny45 at 16.5 and 16MHz, D+ on PB4 and PB2 (INT0), with and without `USB_PIN_DPU`: enumeration, all descriptors, SET_CONFIGURATION, SET_IDLE, GET_REPORT, the reports of each class and the keyboard LEDs via SET_REPORT. For the calibration, the simulation uses a rough model of the RC oscillator (two overlapping `OSCCAL` ranges as in the datasheet); the calibration found the best value from different start values, also with a host clock deviation of +/-2% and with a bus reset of only 10ms (missed by the poll, calibrated by the repetition). The libraries have not been tested with a real USB host yet.
 
 ## Development Boards
 - [ATtiny85 Development Board](https://github.com/wagiminator/AVR-Development-Boards/tree/master/ATtiny85_DevBoard)
@@ -225,6 +248,8 @@ The libraries were tested in the simulator [simavr](https://github.com/buserror/
 - [AVR Development Boards](https://github.com/wagiminator/AVR-Development-Boards)
 - [ATTinyCore](https://github.com/SpenceKonde/ATTinyCore)
 - [ATtiny85 TinyDFPlayer](https://github.com/wagiminator/ATtiny85-TinyDFPlayer) (example project with software UART)
+- [V-USB](https://github.com/obdev/v-usb) (software USB driver by OBJECTIVE DEVELOPMENT, GPL)
+- [VUSB-AVR](https://github.com/wagiminator/VUSB-AVR) (projects with V-USB)
 - [Microchip: ATtiny85](https://www.microchip.com/en-us/product/ATtiny85)
 - [Microchip: AVR310 Using the USI module as a TWI Master](https://www.microchip.com/en-us/application-notes/an2561)
 - [Microchip: AVR312 Using the USI module as a TWI Slave](https://www.microchip.com/en-us/application-notes/an2560)
@@ -234,3 +259,5 @@ The libraries were tested in the simulator [simavr](https://github.com/buserror/
 ![license.png](https://i.creativecommons.org/l/by-sa/3.0/88x31.png)
 
 This work is licensed under the Creative Commons Attribution-ShareAlike 3.0 Unported License ([CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)).
+
+The files *usb_handler.h/.c/.S* in *libraries/v-usb* contain V-USB by OBJECTIVE DEVELOPMENT Software GmbH and are licensed under the GNU GPL v2 or v3 (see the file headers).
