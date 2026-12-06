@@ -7,6 +7,7 @@ In the [Libraries](https://github.com/wagiminator/MCU-Templates/tree/main/Librar
 - [ATtiny814, tinyAVR 0/1-series](https://github.com/wagiminator/MCU-Templates/tree/main/ATtiny814)
 - [ATmega4808, megaAVR 0-series](https://github.com/wagiminator/MCU-Templates/tree/main/ATmega4808)
 - [ATmega328P, ATmega8/48/88/168/328 (A/P/PA/PB)](https://github.com/wagiminator/MCU-Templates/tree/main/ATmega328P)
+- [ATtiny85, ATtiny25/45/85](https://github.com/wagiminator/MCU-Templates/tree/main/ATtiny85)
 
 ## 8051-based 8-bit Microcontrollers
 - [CH551, CH552, CH554](https://github.com/wagiminator/MCU-Templates/tree/main/CH552)
