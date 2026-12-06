@@ -4,10 +4,11 @@ Discover a set of templates designed to simplify the initial stages of bare-meta
 In the [Libraries](https://github.com/wagiminator/MCU-Templates/tree/main/Libraries) folder, you'll find general libraries for external peripheral devices that can be used by all microcontrollers.
 
 ## AVR 8-bit Microcontrollers
-- [ATtiny814, tinyAVR 0/1-series](https://github.com/wagiminator/MCU-Templates/tree/main/ATtiny814)
-- [ATmega4808, megaAVR 0-series](https://github.com/wagiminator/MCU-Templates/tree/main/ATmega4808)
-- [ATmega328P, ATmega8/48/88/168/328 (A/P/PA/PB)](https://github.com/wagiminator/MCU-Templates/tree/main/ATmega328P)
+- [ATtiny13A, ATtiny13/13A](https://github.com/wagiminator/MCU-Templates/tree/main/ATtiny13A)
 - [ATtiny85, ATtiny25/45/85](https://github.com/wagiminator/MCU-Templates/tree/main/ATtiny85)
+- [ATtiny814, tinyAVR 0/1-series](https://github.com/wagiminator/MCU-Templates/tree/main/ATtiny814)
+- [ATmega328P, ATmega8/48/88/168/328 (A/P/PA/PB)](https://github.com/wagiminator/MCU-Templates/tree/main/ATmega328P)
+- [ATmega4808, megaAVR 0-series](https://github.com/wagiminator/MCU-Templates/tree/main/ATmega4808)
 
 ## 8051-based 8-bit Microcontrollers
 - [CH551, CH552, CH554](https://github.com/wagiminator/MCU-Templates/tree/main/CH552)
