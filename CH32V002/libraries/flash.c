@@ -7,7 +7,7 @@
 
 // Time-critical functions run from RAM (section .data is copied to RAM at startup)
 #if FLASH_IN_RAM
-  #define FLASH_RAMFUNC(n)  __attribute__((section(".data.flashfn." #n), noinline))
+  #define FLASH_RAMFUNC(n)  __attribute__((section(".srodata.flashfn." #n), noinline))
 #else
   #define FLASH_RAMFUNC(n)
 #endif

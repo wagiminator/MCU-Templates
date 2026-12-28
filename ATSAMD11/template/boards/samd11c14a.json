@@ -1,0 +1,28 @@
+{
+  "build": {
+    "cpu": "cortex-m0plus",
+    "extra_flags": "-D__SAMD11C14A__",
+    "f_cpu": "48000000L",
+    "mcu": "samd11c14a"
+  },
+  "debug": {
+    "jlink_device": "ATSAMD11C14",
+    "openocd_chipname": "at91samd11c14",
+    "openocd_target": "at91samdXX"
+  },
+  "frameworks": [],
+  "name": "ATSAMD11C14A",
+  "upload": {
+    "maximum_ram_size": 4096,
+    "maximum_size": 16384,
+    "protocol": "cmsis-dap",
+    "protocols": [
+      "cmsis-dap",
+      "jlink",
+      "blackmagic",
+      "atmel-ice"
+    ]
+  },
+  "url": "https://www.microchip.com",
+  "vendor": "Microchip"
+}

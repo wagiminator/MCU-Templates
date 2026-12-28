@@ -100,12 +100,14 @@ The *libraries* folder contains optional libraries for the internal peripherals.
 | flash | Read, write and erase the flash memory, user option bytes, reset pin configuration |
 | i2c | I2C master functions (polling) |
 | i2c_dma | I2C master functions with DMA for transmitting |
-| i2c_slave | I2C slave functions (interrupt-driven, register-based) |
+| i2c_slave | I2C slave with register array (interrupt, optional register pointer for EEPROM-like access) |
 | i2c_soft | Software I2C master (bit-banging) on any pins |
 | i2c_tx | I2C master functions (write only, e.g. for OLEDs) |
 | millis | Millisecond counter using the SysTick timer |
 | neo_dma | NeoPixel (WS2812) control using hardware SPI and DMA |
 | neo_spi | NeoPixel (WS2812) control using hardware SPI |
+| neo_sw | NeoPixel (WS2812) control using software bit-banging on any pin |
+| print | Print functions (printf, numbers, strings) for the serial and other libraries |
 | pwm | PWM outputs on 4 channels of TIM2 (PD4, PD3, PC0, PD7) |
 | spi | SPI master functions |
 | spi_dma | SPI master functions with DMA (background transfers of buffers) |
@@ -113,8 +115,15 @@ The *libraries* folder contains optional libraries for the internal peripherals.
 | spi_tx | SPI master functions (TX only) |
 | timer | Periodic timer interrupt (TIM1, microsecond resolution) |
 | uart | Basic USART1 functions (no buffer, no interrupt, no DMA) |
+| uart2 | Basic USART2 functions (polling, no buffer) (CH32V005/V006/V007/M007 only) |
 | uart_dma | USART1 with DMA-driven RX ring buffer |
+| uart_dma_rx | USART1 RX only with DMA-driven ring buffer |
+| uart_rx | Basic USART1 functions, RX only |
+| v-usb/hid_composite | Software USB HID composite device (keyboard, consumer and mouse) |
+| v-usb/hid_consumer | Software USB HID consumer control (multimedia keys) |
+| v-usb/hid_joystick | Software USB HID joystick |
 | v-usb/hid_keyboard | Software USB HID keyboard (low-speed USB via bit-banging) |
+| v-usb/hid_mouse | Software USB HID mouse |
 
 All I2C, SPI and UART libraries provide functions for buffers with the same API (e.g. `I2C_sendBuffer(addr,buf,len)`, `I2C_getBuffer(addr,buf,len)`, `I2C_writeBuffer(buf,len)`, `I2C_readBuffer(buf,len)`, `SPI_writeBuffer(buf,len)`, `SPI_readBuffer(buf,len)`, `UART_writeBuffer(buf,len)`, `UART_readBuffer(buf,len)`). The *_dma* and *_int* variants transfer write buffers in the background; in this case the buffer must not be changed until the respective `..._busy()` function returns 0.
 
@@ -159,6 +168,8 @@ make clean     remove all build files
 - Click on "Open Project" and select the *template* folder with the *platformio.ini* file.
 - Edit the *platformio.ini* according to the needs of the project and your programmer (board and linker script, default: CH32V002F4P6).
 - Connect the WCH-LinkE to the target board, then click "Upload".
+
+There is no wrapper file for the Arduino IDE, because the [WCH core](https://github.com/openwch/arduino_core_ch32) always links all of its files including its own main function and startup code, which conflicts with this template.
 
 ## Uploading Firmware
 ### WCH-LinkE Programming and Debugging Device

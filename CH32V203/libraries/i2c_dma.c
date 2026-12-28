@@ -1,5 +1,5 @@
 // ===================================================================================
-// I2C Master Functions with DMA for CH32V203                                 * v1.0 *
+// I2C Master Functions with DMA for CH32V203                                 * v1.1 *
 // ===================================================================================
 // 2026 by Stefan Wagner:   https://github.com/wagiminator
 
@@ -145,7 +145,7 @@ void I2C_stop(void) {
 }
 
 // Send data buffer via I2C bus using DMA and stop (returns immediately)
-void I2C_writeBuffer(uint8_t* buf, uint16_t len) {
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len) {
   if(!len) {                                      // nothing to send?
     I2C_stop();                                   // -> just stop
     return;

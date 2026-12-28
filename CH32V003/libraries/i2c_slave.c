@@ -1,5 +1,5 @@
 // ===================================================================================
-// Basic I2C Slave Functions for CH32V003                                     * v1.1 *
+// Basic I2C Slave Functions for CH32V003                                     * v1.2 *
 // ===================================================================================
 // 2024 by Stefan Wagner:   https://github.com/wagiminator
 
@@ -57,58 +57,52 @@ void I2C_init(void) {
                   | I2C_CTLR1_PE;                 // enable I2C
 }
 
-// I2C slave interrupt service routine
+// I2C event interrupt service routine
 void I2C1_EV_IRQHandler(void) __attribute__((interrupt));
 void I2C1_EV_IRQHandler(void) {
-  uint16_t star1, star2 __attribute__((unused));
-  if(I2C_REG_ptr >= I2C_REG_SIZE) I2C_REG_ptr = 0; // keep pointer in range
-  star1 = I2C1->STAR1;
-  star2 = I2C1->STAR2;
+  uint16_t status = I2C1->STAR1;                  // read interrupt flags
 
-  // Address match handler
-  if(star1 & I2C_STAR1_ADDR) {
-    #if I2C_REG_SLCT > 0
-    if(!(star2 & I2C_STAR2_TRA)) I2C_FLAG_reg = 1; // write: first byte will be reg ptr
-                                                  // read: continue at reg ptr
-    #else
-    I2C_REG_ptr   = 0;                            // reset register pointer
-    #endif
-  }
-
-  // Byte received handler
-  if(star1 & I2C_STAR1_RXNE) {
+  // Data byte received (master write)
+  if(status & I2C_STAR1_RXNE) {
+    uint8_t data = I2C1->DATAR;                   // read received byte
     #if I2C_REG_SLCT > 0
     if(I2C_FLAG_reg) {
-      I2C_REG_ptr = I2C1->DATAR;                  // read register address (pointer)
-      if(I2C_REG_ptr >= I2C_REG_SIZE) I2C_REG_ptr = 0;  // keep pointer in range
+      I2C_REG_ptr  = (data < I2C_REG_SIZE) ? data : 0; // set register address (pointer)
       I2C_FLAG_reg = 0;                           // next bytes will be data
     }
     else
     #endif
     {
-      I2C_REG[I2C_REG_ptr++] = I2C1->DATAR;       // read register value from master
+      I2C_REG[I2C_REG_ptr] = data;                // write register value
+      if(++I2C_REG_ptr >= I2C_REG_SIZE) I2C_REG_ptr = 0; // next register (wrap around)
       I2C_FLAG_changed = 1;                       // set register changed flag
     }
   }
 
-  // Byte requested handler
-  if(star1 & I2C_STAR1_TXE) {
-    I2C1->DATAR = I2C_REG[I2C_REG_ptr++];         // send register value to master
+  // Address match (start/repeated start)
+  if(status & I2C_STAR1_ADDR) {
+    uint16_t dir = I2C1->STAR2 & I2C_STAR2_TRA;   // read direction, clear ADDR flag
+    #if I2C_REG_SLCT > 0
+    if(!dir) I2C_FLAG_reg = 1;                    // write: first byte will be reg ptr
+    #else                                         // read: continue at reg ptr
+    (void)dir;
+    I2C_REG_ptr = 0;                              // reset register pointer
+    #endif
   }
 
-  // Stop condition handler
-  if(star1 & I2C_STAR1_STOPF) {
-    I2C1->CTLR1 &= ~(I2C_CTLR1_STOP);             // clear stop flag
+  // Data byte needed (master read)
+  if(status & I2C_STAR1_TXE) {
+    I2C1->DATAR = I2C_REG[I2C_REG_ptr];           // send register value
+    if(++I2C_REG_ptr >= I2C_REG_SIZE) I2C_REG_ptr = 0; // next register (wrap around)
   }
 
-  // Wrap around register pointer
-  if(I2C_REG_ptr >= I2C_REG_SIZE) {
-    I2C_REG_ptr = 0;
-  }
+  // Stop condition
+  if(status & I2C_STAR1_STOPF)
+    I2C1->CTLR1 |= I2C_CTLR1_PE;                  // clear flag (read STAR1, write CTLR1)
 }
 
 // I2C error interrupt service routine
 void I2C1_ER_IRQHandler(void) __attribute__((interrupt));
 void I2C1_ER_IRQHandler(void) {
-  I2C1->STAR1 &= ~(I2C_STAR1_BERR | I2C_STAR1_ARLO | I2C_STAR1_AF);
+  I2C1->STAR1 = (uint16_t)~(I2C_STAR1_BERR | I2C_STAR1_ARLO | I2C_STAR1_AF); // clear flags
 }

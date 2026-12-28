@@ -1,5 +1,5 @@
 // ===================================================================================
-// I2C Master TX DMA Functions for CH32V002, V004, V005, V006, V007, M007     * v1.0 *
+// I2C Master TX DMA Functions for CH32V002, V004, V005, V006, V007, M007     * v1.1 *
 // ===================================================================================
 // 2024 by Stefan Wagner:   https://github.com/wagiminator
 
@@ -50,13 +50,6 @@
 #endif
 #define I2C_FREQ  (F_CPU / 1000000)
 
-// I2C module clock in MHz (allowed range: 8..48)
-#if (F_CPU < 8000000) || (F_CPU > 48000000)
-  #error I2C needs a system clock between 8MHz and 48MHz
-#endif
-#define I2C_FREQ  (F_CPU / 1000000)
-
-
 // Read/write flag
 static uint8_t I2C_rwflag;
 
@@ -98,7 +91,11 @@ void I2C_init(void) {
 
 // Start I2C transmission (addr must contain R/W bit)
 void I2C_start(uint8_t addr) {
-  while(I2C1->STAR2 & I2C_STAR2_BUSY);            // wait until bus ready
+  while(I2C1->CTLR2 & I2C_CTLR2_DMAEN);           // wait for DMA transfer
+  while(I2C1->CTLR1 & I2C_CTLR1_STOP);            // wait for pending STOP condition
+  if(I2C1->STAR2 & I2C_STAR2_MSL)                 // repeated start?
+    while(!(I2C1->STAR1 & I2C_STAR1_BTF));        // -> wait for last byte
+  else while(I2C1->STAR2 & I2C_STAR2_BUSY);       // wait until bus ready
   I2C1->CTLR1 |= I2C_CTLR1_START                  // set START condition
                | I2C_CTLR1_ACK;                   // set ACK
   while(!(I2C1->STAR1 & I2C_STAR1_SB));           // wait for START generated
@@ -133,7 +130,11 @@ void I2C_stop(void) {
 }
 
 // Send data buffer via I2C bus using DMA
-void I2C_writeBuffer(uint8_t* buf, uint16_t len) {
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len) {
+  if(!len) {                                      // nothing to send?
+    I2C_stop();                                   // -> just stop
+    return;
+  }
   DMA1_Channel6->CNTR  = len;                     // number of bytes to be transfered
   DMA1_Channel6->MADDR = (uint32_t)buf;           // memory address
   DMA1_Channel6->CFGR |= DMA_CFGR6_EN;             // enable DMA channel

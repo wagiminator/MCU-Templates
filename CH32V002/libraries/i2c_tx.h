@@ -1,11 +1,12 @@
 // ===================================================================================
-// I2C Master TX Functions for CH32V002, V004, V005, V006, V007, M007         * v1.0 *
+// I2C Master TX Functions for CH32V002, V004, V005, V006, V007, M007         * v1.1 *
 // ===================================================================================
 //
 // Functions available:
 // --------------------
 // I2C_init()               Init I2C with defined clock rate (400kHz)
 // I2C_start(addr)          I2C start transmission, addr must contain R/W bit
+// I2C_restart(addr)        I2C restart transmission, addr must contain R/W bit
 // I2C_write(b)             I2C transmit one data byte via I2C
 // I2C_stop()               I2C stop transmission
 //
@@ -23,6 +24,7 @@
 // Notes:
 // ------
 // - External pull-up resistors (4k7 - 10k) are mandatory!
+// - The functions don't check for ACK/NACK of the slave and don't use timeouts.
 // - Not all pins are available on every package/chip variant.
 // - PD1 is also the SWIO (programming/debug) pin, PD7 is the reset pin (if enabled).
 // - The mapping numbers differ from the CH32V003 library (there, the AFIO bits are
@@ -53,8 +55,9 @@ void I2C_start(uint8_t addr);   // I2C start transmission, addr must contain R/W
 void I2C_write(uint8_t data);   // I2C transmit one data byte via I2C
 void I2C_stop(void);            // I2C stop transmission
 
-void I2C_writeBuffer(uint8_t* buf, uint16_t len);
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len);
 
+#define I2C_restart       I2C_start
 #define I2C_sendBuffer(addr,buf,len)  do{I2C_start(addr); I2C_writeBuffer(buf,len);}while(0)
 
 #ifdef __cplusplus

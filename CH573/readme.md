@@ -241,6 +241,8 @@ make clean      remove all build files
 - Edit the *platformio.ini* according to the needs of the project and your programmer. For Bluetooth LE, the WCH BLE library must be linked (see comment in *platformio.ini*).
 - Connect the WCH-LinkE to the target board, then click "Upload".
 
+There is no wrapper file for the Arduino IDE, because the [WCH core](https://github.com/openwch/arduino_core_ch32) does not support the CH57x series.
+
 ## Uploading Firmware
 ### Via Factory built-in USB Bootloader
 #### Installing Drivers for the Bootloader

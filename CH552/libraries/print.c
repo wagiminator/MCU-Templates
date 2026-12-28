@@ -1,5 +1,5 @@
 // ===================================================================================
-// Lightweight Print Functions for CH551, CH552 and CH554                     * v1.0 *
+// Lightweight Print Functions for CH551, CH552 and CH554                     * v1.1 *
 // ===================================================================================
 // 2026 by Stefan Wagner:   https://github.com/wagiminator
 
@@ -16,31 +16,25 @@ void println(PRINT_putchar putchr, const char* str) {
   putchr('\n');
 }
 
-// Print 32-bit unsigned decimal value
+// Print 32-bit unsigned decimal value (subtraction method, no division)
 void printL(PRINT_putchar putchr, uint32_t value) {
-  __idata char buf[10];
-  uint8_t i = 0;
-  do {
-    buf[i++] = '0' + (value % 10);
-    value /= 10;
-  } while(value);
-  while(i) putchr(buf[--i]);
-}
-
-// Print 16-bit unsigned decimal value (subtraction method, no division)
-void printD(PRINT_putchar putchr, uint16_t value) {
-  static __code const uint16_t div[] = {10000, 1000, 100, 10};
+  static __code const uint32_t div[] = {1000000000, 100000000, 10000000, 1000000, 100000,
+                                        10000, 1000, 100, 10, 1};
   uint8_t i, digit, lead = 0;
-  for(i = 0; i < 4; i++) {
+  for(i = 0; i < 10; i++) {
     digit = '0';
     while(value >= div[i]) {
       value -= div[i];
       digit++;
     }
-    if(digit > '0') lead = 1;
+    if(digit > '0' || i == 9) lead = 1;
     if(lead) putchr(digit);
   }
-  putchr('0' + (uint8_t)value);
+}
+
+// Print 16-bit unsigned decimal value
+void printD(PRINT_putchar putchr, uint16_t value) {
+  printL(putchr, value);
 }
 
 // Print 16-bit signed decimal value

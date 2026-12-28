@@ -38,16 +38,18 @@ OBJSIZE  = $(PREFIX)-size
 ISPTOOL  = puyaisp -f $(OUTPUT)/$(PROJECT).bin
 # ISPTOOL  = pyocd load $(OUTPUT)/$(PROJECT).bin -t $(TARGET)
 
-# NOTE: do not use -flto and -nostartfiles together for C++ project
-# should be fine for C projects tho, saves about 100 bytes of flash
+# NOTE: do not use -flto and -nostartfiles together for a C++ project (remove
+# -nostartfiles from LDFLAGS). For C projects it saves 200 bytes of flash and
+# 36 bytes of SRAM.
 
 # Compiler Flags
 CSTD    := $(shell $(CC) -std=gnu23 -E -x c /dev/null >/dev/null 2>&1 && echo gnu23 || echo gnu2x)
 CFLAGS   = -Os -flto -std=$(CSTD) -Wall
 # CFLAGS   = -Os -flto -std=c++26 -fno-exceptions -fno-rtti -Wall -Wno-volatile -Wno-register -fpermissive
 CFLAGS  += $(INCLUDE) $(CPUARCH) -DF_CPU=$(F_CPU) -fdata-sections -ffunction-sections -fno-builtin -fno-common
-LDFLAGS  = -T$(LDSCRIPT) --specs=nano.specs --specs=nosys.specs #-nostartfiles #-nostdlib
-LDFLAGS += -Wl,--gc-sections,--build-id=none,--no-warn-rwx-segments,--print-memory-usage
+LDFLAGS  = -T$(LDSCRIPT) -nostartfiles --specs=nano.specs --specs=nosys.specs
+LDFLAGS += -Wl,--gc-sections,--build-id=none,--print-memory-usage
+LDFLAGS += $(shell $(CC) -Wl,--no-warn-rwx-segments -Wl,--version >/dev/null 2>&1 && echo -Wl,--no-warn-rwx-segments)
 CFILES   = $(wildcard $(SOURCE)/*.c) $(wildcard $(SOURCE)/*.cpp) $(wildcard $(SOURCE)/*.S)
 CFILES  += $(wildcard $(SOURCE)/*/*.c) $(wildcard $(SOURCE)/*/*.cpp) $(wildcard $(SOURCE)/*/*.S)
 
@@ -90,13 +92,13 @@ all:	$(OUTPUT)/$(PROJECT).lst $(OUTPUT)/$(PROJECT).map $(OUTPUT)/$(PROJECT).bin 
 
 elf:	$(OUTPUT)/$(PROJECT).elf
 
-bin:	$(OUTPUT)/$(PROJECT).bin removeelf
+bin:	$(OUTPUT)/$(PROJECT).bin size removeelf
 
-hex:	$(OUTPUT)/$(PROJECT).hex removeelf
+hex:	$(OUTPUT)/$(PROJECT).hex size removeelf
 
 asm:	$(OUTPUT)/$(PROJECT).asm removeelf
 
-flash:	$(OUTPUT)/$(PROJECT).bin removeelf
+flash:	$(OUTPUT)/$(PROJECT).bin size removeelf
 	@echo "Uploading to MCU ..."
 	@$(ISPTOOL)
 

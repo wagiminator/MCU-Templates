@@ -24,7 +24,7 @@ static uint8_t I2C_rwflag;
 
 // Interrupt driven buffer transfer
 volatile uint8_t I2C_INT_busy = 0;              // buffer transfer ongoing flag
-static uint8_t* volatile I2C_INT_ptr;           // pointer to next byte
+static const uint8_t* volatile I2C_INT_ptr;     // pointer to next byte
 static volatile uint16_t I2C_INT_len;           // remaining bytes
 static volatile uint8_t  I2C_closed;            // transfer already stopped by ISR
 
@@ -90,7 +90,7 @@ uint8_t I2C_read(uint8_t ack) {
 }
 
 // Send data buffer via I2C bus and stop (interrupt driven, returns immediately)
-void I2C_writeBuffer(uint8_t* buf, uint16_t len) {
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len) {
   while(I2C_INT_busy);                            // wait for previous transfer
   if(!len) {                                      // nothing to send?
     I2C_stop();                                   // -> just stop

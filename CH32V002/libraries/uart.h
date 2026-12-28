@@ -30,7 +30,7 @@
 // UART_RX_enable()         Enable receiver
 // UART_RX_disable()        Disable receiver
 //
-// If print functions are activated (see below, print.h must be included):
+// If print functions are activated (see below, print.c/h must be included):
 // -----------------------------------------------------------------------
 // UART_printf(f, ...)      printf (supports %s, %c, %d, %u, %x, %b, %02d, %%)
 // UART_printD(n)           Print decimal value
@@ -54,7 +54,6 @@
 // - PD1 is also the SWIO (programming/debug) pin, PD7 is the reset pin (if enabled).
 // - Attention: The mapping numbers differ from the CH32V003 library (there, 1 = PD0/PD1,
 //   2 = PD6/PD5). Here the number is written directly to the USART1_RM bits.
-// - The print functions need print.h (see CH32V003/libraries).
 //
 // 2024 by Stefan Wagner:   https://github.com/wagiminator
 

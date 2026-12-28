@@ -1,5 +1,5 @@
 // ===================================================================================
-// Basic I2C Master Functions with DMA for PY32F0xx                           * v1.3 *
+// Basic I2C Master Functions with DMA for PY32F0xx                           * v1.4 *
 // ===================================================================================
 // 2023 by Stefan Wagner:   https://github.com/wagiminator
 
@@ -127,7 +127,12 @@ void I2C_init(void) {
 
 // Start I2C transmission (addr must contain R/W bit)
 void I2C_start(uint8_t addr) {
-  while(I2C1->SR2 & I2C_SR2_BUSY);                // wait until bus ready
+  while(I2C1->CR2 & I2C_CR2_DMAEN);               // wait for DMA transfer
+  while(I2C1->CR1 & I2C_CR1_STOP);                // wait for pending STOP condition
+  if(I2C1->SR2 & I2C_SR2_MSL) {                   // repeated start?
+    if(I2C_txflag) while(!(I2C1->SR1 & I2C_SR1_BTF)); // -> wait for last byte
+  }
+  else while(I2C1->SR2 & I2C_SR2_BUSY);           // wait until bus ready
   I2C1->CR1 |= I2C_CR1_START                      // set START condition
              | I2C_CR1_ACK;                       // set ACK
   while(!(I2C1->SR1 & I2C_SR1_SB));               // wait for START generated
@@ -164,7 +169,7 @@ void I2C_stop(void) {
 }
 
 // Send data buffer via I2C bus using DMA
-void I2C_writeBuffer(uint8_t* buf, uint16_t len) {
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len) {
   if(!len) {                                      // nothing to send?
     I2C1->CR1 |= I2C_CR1_STOP;                    // -> set STOP condition
     return;

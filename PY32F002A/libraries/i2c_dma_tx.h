@@ -1,11 +1,12 @@
 // ===================================================================================
-// Basic I2C Master Functions for PY32F0xx (DMA, TX only)                     * v1.2 *
+// Basic I2C Master Functions for PY32F0xx (DMA, TX only)                     * v1.3 *
 // ===================================================================================
 //
 // Functions available:
 // --------------------
 // I2C_init()               Init I2C with defined clock rate (see below)
 // I2C_start(addr)          I2C start transmission, addr must contain R/W bit
+// I2C_restart(addr)        I2C restart transmission, addr must contain R/W bit
 // I2C_write(b)             I2C transmit one data byte via I2C
 // I2C_stop()               I2C stop transmission
 // I2C_busy()               Check if I2C bus is busy transmitting
@@ -21,6 +22,10 @@
 // (PA11 and PB8 are not available on the PY32F002A)
 //
 // Note: Requires DMA, which is only available on the PY32F003 and PY32F030!
+//
+// Notes:
+// ------
+// - The functions don't check for ACK/NACK of the slave and don't use timeouts.
 //
 // External pull-up resistors (4k7 - 10k) are mandatory!
 // 2023 by Stefan Wagner:   https://github.com/wagiminator
@@ -49,8 +54,9 @@ void I2C_start(uint8_t addr);     // I2C start transmission, addr must contain R
 void I2C_write(uint8_t data);     // I2C transmit one data byte via I2C
 void I2C_stop(void);              // I2C stop transmission
 
-void I2C_writeBuffer(uint8_t* buf, uint16_t len);
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len);
 
+#define I2C_restart       I2C_start
 #define I2C_sendBuffer(addr,buf,len)  (I2C_start(addr), I2C_writeBuffer(buf,len))
 #define I2C_busy()                    (I2C1->SR2 & I2C_SR2_BUSY)
 

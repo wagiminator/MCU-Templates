@@ -1,0 +1,28 @@
+{
+  "build": {
+    "cpu": "cortex-m0plus",
+    "extra_flags": "-D__SAMD21E18A__",
+    "f_cpu": "48000000L",
+    "mcu": "samd21e18a"
+  },
+  "debug": {
+    "jlink_device": "ATSAMD21E18",
+    "openocd_chipname": "at91samd21e18",
+    "openocd_target": "at91samdXX"
+  },
+  "frameworks": [],
+  "name": "ATSAMD21E18A",
+  "upload": {
+    "maximum_ram_size": 32768,
+    "maximum_size": 262144,
+    "protocol": "cmsis-dap",
+    "protocols": [
+      "cmsis-dap",
+      "jlink",
+      "blackmagic",
+      "atmel-ice"
+    ]
+  },
+  "url": "https://www.microchip.com",
+  "vendor": "Microchip"
+}

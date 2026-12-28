@@ -1,0 +1,27 @@
+{
+  "build": {
+    "cpu": "cortex-m0plus",
+    "f_cpu": "32000000L",
+    "mcu": "stm32l010f4"
+  },
+  "debug": {
+    "jlink_device": "STM32L010F4",
+    "openocd_target": "stm32l0"
+  },
+  "frameworks": [],
+  "name": "STM32L010F4",
+  "upload": {
+    "maximum_ram_size": 2048,
+    "maximum_size": 16384,
+    "protocol": "stlink",
+    "protocols": [
+      "stlink",
+      "cmsis-dap",
+      "jlink",
+      "blackmagic",
+      "serial"
+    ]
+  },
+  "url": "https://www.st.com",
+  "vendor": "ST"
+}

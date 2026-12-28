@@ -7,6 +7,7 @@
 // FLASH_lock()             Lock FLASH (set write protection)
 // FLASH_unlock()           Unlock FLASH (remove write protection)
 // FLASH_locked()           Check if FLASH is locked (write protected)
+// FLASH_error()            Check if an error occurred (write protection)
 //
 // FLASH_read(a)            Read 16-bit data from FLASH address (a)
 // FLASH_write(a, d)        Write 16-bit data (d) to FLASH address (a) (area must be erased)
@@ -111,6 +112,7 @@ void FLASH_OB_DATA_write(uint16_t data);
 #define FLASH_lock()            FLASH->CTLR |= FLASH_CTLR_LOCK
 #define FLASH_unlock()          do{FLASH->KEYR = FLASH_KEY1; FLASH->KEYR = FLASH_KEY2;}while(0)
 #define FLASH_locked()          (FLASH->CTLR & FLASH_CTLR_LOCK)
+#define FLASH_error()           (FLASH->STATR & FLASH_STATR_WRPRTERR)
 #define FLASH_OB_lock()         FLASH->CTLR &= ~FLASH_CTLR_OPTWRE
 #define FLASH_OB_unlock()       do{FLASH->OBKEYR = FLASH_KEY1; FLASH->OBKEYR = FLASH_KEY2;}while(0)
 #define FLASH_OB_locked()       (!(FLASH->CTLR & FLASH_CTLR_OPTWRE))

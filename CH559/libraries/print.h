@@ -1,5 +1,5 @@
 // ===================================================================================
-// Lightweight Print Functions for CH558 and CH559                            * v1.0 *
+// Lightweight Print Functions for CH558 and CH559                            * v1.1 *
 // ===================================================================================
 //
 // Small replacement for printf (which needs 1-2KB of flash). Output goes to any

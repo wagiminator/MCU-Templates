@@ -1,11 +1,12 @@
 // ===================================================================================
-// I2C Master TX DMA Functions for CH32V002, V004, V005, V006, V007, M007     * v1.0 *
+// I2C Master TX DMA Functions for CH32V002, V004, V005, V006, V007, M007     * v1.1 *
 // ===================================================================================
 //
 // Functions available:
 // --------------------
 // I2C_init()               Init I2C with defined clock rate (see below)
 // I2C_start(addr)          I2C start transmission, addr must contain R/W bit
+// I2C_restart(addr)        I2C restart transmission, addr must contain R/W bit
 // I2C_write(b)             I2C transmit one data byte via I2C
 // I2C_read(ack)            I2C receive one data byte (set ack=0 for last byte)
 // I2C_stop()               I2C stop transmission
@@ -27,6 +28,7 @@
 // Notes:
 // ------
 // - External pull-up resistors (4k7 - 10k) are mandatory!
+// - The functions don't check for ACK/NACK of the slave and don't use timeouts.
 // - Not all pins are available on every package/chip variant.
 // - PD1 is also the SWIO (programming/debug) pin, PD7 is the reset pin (if enabled).
 // - The mapping numbers differ from the CH32V003 library (there, the AFIO bits are
@@ -62,9 +64,10 @@ void I2C_stop(void);              // I2C stop transmission
 void I2C_write(uint8_t data);     // I2C transmit one data byte via I2C
 uint8_t I2C_read(uint8_t ack);    // I2C receive one data byte from the slave
 
-void I2C_writeBuffer(uint8_t* buf, uint16_t len);
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len);
 void I2C_readBuffer(uint8_t* buf, uint16_t len);
 
+#define I2C_restart       I2C_start
 #define I2C_sendBuffer(addr,buf,len)  do{I2C_start(addr); I2C_writeBuffer(buf,len);}while(0)
 #define I2C_getBuffer(addr,buf,len)   do{I2C_start(addr); I2C_readBuffer(buf,len);}while(0)
 #define I2C_busy()                    (I2C1->STAR2 & I2C_STAR2_BUSY)

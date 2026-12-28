@@ -1,5 +1,5 @@
 // ===================================================================================
-// SPI Master Functions for CH551, CH552 and CH554                            * v1.0 *
+// SPI Master Functions for CH551, CH552 and CH554                            * v1.1 *
 // ===================================================================================
 //
 // Basic SPI functions without buffers and interrupts.
@@ -40,3 +40,6 @@ inline uint8_t SPI_transfer(uint8_t data) {
   while(!S0_FREE);                              // wait for transfer to complete
   return SPI0_DATA;                             // return received byte
 }
+
+#define SPI_write(d)    SPI_transfer(d)               // transmit byte
+#define SPI_read()      SPI_transfer(0xFF)            // receive byte

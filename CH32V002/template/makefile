@@ -32,8 +32,8 @@ F_CPU   ?= 48000000
 LDSCRIPT = ld/$(MCU).ld
 CPUARCH  = -march=rv32emc -mno-div -mabi=ilp32e
 
-# Toolchain
-PREFIX   = riscv64-unknown-elf
+# Toolchain (riscv64-unknown-elf or xPack riscv-none-elf)
+PREFIX  ?= $(if $(shell which riscv64-unknown-elf-gcc 2>/dev/null),riscv64-unknown-elf,riscv-none-elf)
 CC       = $(PREFIX)-gcc
 OBJCOPY  = $(PREFIX)-objcopy
 OBJDUMP  = $(PREFIX)-objdump

@@ -1,0 +1,23 @@
+{
+  "build": {
+    "cpu": "cortex-m0plus",
+    "f_cpu": "24000000L",
+    "mcu": "py32f002ax5"
+  },
+  "debug": {
+    "jlink_device": "PY32F002AX5"
+  },
+  "frameworks": [],
+  "name": "PY32F002Ax5",
+  "upload": {
+    "maximum_ram_size": 3072,
+    "maximum_size": 20480,
+    "protocol": "custom",
+    "protocols": [
+      "custom",
+      "jlink"
+    ]
+  },
+  "url": "https://www.puyasemi.com",
+  "vendor": "Puya"
+}

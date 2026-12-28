@@ -624,11 +624,9 @@ void SYS_startup(void) {
   // Configure vector table location
   SCB->VTOR = (uint32_t)vectors;
 
-  // Check if boot space corresponds to system memory (started by bootloader)
-  if(((*(uint32_t*)0x00000004) >> 24) == 0x1f) {
-    RCC->APB2ENR  = RCC_APB2ENR_SYSCFGEN;
-    SYSCFG->CFGR1 = (uint32_t)0;        // map main flash to 0x00000000
-  }
+  // Map main flash to 0x00000000 (system memory is mapped after start by bootloader)
+  RCC->APB2ENR  |= RCC_APB2ENR_SYSCFGEN;
+  SYSCFG->CFGR1 &= ~SYSCFG_CFGR1_MEM_MODE;
 
   // Copy data from FLASH to RAM
   src = &_sidata;

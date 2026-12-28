@@ -31,7 +31,6 @@
 extern "C" {
 #endif
 
-#include <stdio.h>
 #include "system.h"
 
 // DEBUG parameters

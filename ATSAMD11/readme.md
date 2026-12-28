@@ -11,7 +11,7 @@ The SAM D11 series from Microchip (formerly Atmel) are low-power 32-bit microcon
 The SAM D11 has no factory built-in bootloader. Firmware is uploaded via the Serial Wire Debug (SWD) interface or via an optional USB bootloader (e.g. SAM-BA), which itself has to be installed via SWD first.
 
 This template is a lightweight starting point for bare-metal firmware development in C without any HAL or IDE. It contains:
-- a makefile
+- a makefile, a PlatformIO configuration and a wrapper file for the Arduino IDE
 - linker scripts
 - a startup and system configuration
 - basic GPIO, external interrupt, ADC, DAC and analog comparator functions
@@ -88,6 +88,10 @@ Notes:
 | Path | Description |
 |:-|:-|
 | template/makefile | Makefile for compiling and uploading (GCC ARM toolchain) |
+| template/platformio.ini | Configuration file for PlatformIO |
+| template/linkflags.py | Additional linker flags for PlatformIO |
+| template/boards/ | Board definition for PlatformIO |
+| template/template.ino | Wrapper file for compiling with the Arduino IDE |
 | template/ld/ | Linker scripts (samd11.ld: without bootloader, samd11_boot4k.ld: with 4KB USB bootloader) |
 | template/src/main.c | Example program (blinking LED on PA5) |
 | template/src/system.c/h | Startup code, vector table, clock, RTC, low-power timer, sleep, watchdog, CRC, event system, DMA and interrupt functions |
@@ -115,6 +119,7 @@ The *libraries* folder contains optional libraries for the internal peripherals.
 | spi_dma | SPI master functions with DMA (background transfers of buffers) |
 | spi_soft | Software SPI master (bit-banging) on any pins |
 | spi_tx | SPI master functions, TX only |
+| timer | Periodic timer interrupt (TC1 or TC2, microsecond resolution) |
 | uart | Basic UART functions (SERCOM USART, polling, no buffer) |
 | uart_int | UART with RX interrupt and ring buffer |
 | uart2 | Second UART (copy of uart with prefix `UART2_`, default SERCOM1) |
@@ -131,20 +136,21 @@ The USB libraries consist of several files (all files of the respective folder m
 The functions of the real-time counter (calendar), low-power timer, watchdog, sleep modes, event system and DMA controller are part of *system.h*. The ADC, DAC, analog comparators and external interrupts are part of *gpio.h*. The peripheral touch controller (PTC) is not supported, since its operation is only documented in combination with Microchip's closed-source QTouch library.
 
 ## Compiling Firmware
+### Using the Makefile
 To use the *makefile*, some additional software components must be installed to set up the toolchain.
 
-### Install GCC Toolchain for Compiling
+#### Install GCC Toolchain for Compiling
 ```
 sudo apt install build-essential gcc-arm-none-eabi
 ```
 
-### Install Python3 and Programming Tools
+#### Install Python3 and Programming Tools
 ```
 sudo apt install python3 python3-pip
 pip install tinyocd
 ```
 
-### Compiling/Uploading
+#### Compiling/Uploading
 Edit the *makefile* according to the needs of the project (e.g. `DEVICE`, `F_CPU`, `LDSCRIPT`). By default, `make flash` uploads the firmware via SWD using *tinyocd*. To upload via an installed USB bootloader instead, set `LDSCRIPT = ld/samd11_boot4k.ld` and `ISPTOOL = $(BOOTTOOL)`. Use one of the following commands inside the *template* folder to compile/upload:
 
 ```
@@ -157,6 +163,22 @@ make clean     remove all build files
 ```
 
 Supported values for `F_CPU`: 48MHz (default), 24MHz, 16MHz, 12MHz and 6MHz (DFLL48M), as well as 8MHz, 4MHz, 2MHz and 1MHz (internal 8MHz oscillator).
+
+### Using PlatformIO
+- Install [PlatformIO](https://platformio.org). Linux/Mac users may also need to install [pyenv](https://realpython.com/intro-to-pyenv).
+- Click on "Open Project" and select the *template* folder with the *platformio.ini* file.
+- Edit the *platformio.ini* according to the needs of the project and your programmer.
+- Connect an SWD programmer (CMSIS-DAP, `upload_protocol`), then click "Upload".
+
+The file *linkflags.py* contains linker flags that cannot be set in the *platformio.ini*. The device is defined in the *boards* folder. No framework is used, only the source files of the template are compiled.
+
+### Using the Arduino IDE
+- Install the [Arduino IDE](https://www.arduino.cc/en/software) and the [MattairTech SAM core](https://github.com/mattairtech/ArduinoCore-samd).
+- Open the *template.ino* file in the Arduino IDE.
+- Select the board "Generic D11C14A" or "Generic D11D14AS" and the bootloader ("4KB_BOOTLOADER" or "NO_BOOTLOADER"). The linker script of the board is used, which takes the bootloader into account.
+- Select the correct port or programmer, then click on "Upload".
+
+The *template.ino* sketch intentionally contains no code and serves only as an anchor for the Arduino IDE. Ensure that this *.ino* file has the same name as the folder in which it is located. Additionally, the subfolder *src* must be present, as this is where the code and libraries are located. The system clock is 48MHz (`F_CPU` is set by the board definition).
 
 ## Uploading Firmware
 ### Via Serial Wire Debug Interface (SWD)

@@ -1,5 +1,5 @@
 // ===================================================================================
-// Basic I2C Master Functions (write only) for CH32V003                       * v1.5 *
+// Basic I2C Master Functions (write only) for CH32V003                       * v1.6 *
 // ===================================================================================
 // 2023 by Stefan Wagner:   https://github.com/wagiminator
 
@@ -48,7 +48,10 @@ void I2C_init(void) {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-variable"
 void I2C_start(uint8_t addr) {
-  while(I2C1->STAR2 & I2C_STAR2_BUSY);            // wait until bus ready
+  while(I2C1->CTLR1 & I2C_CTLR1_STOP);            // wait for pending STOP condition
+  if(I2C1->STAR2 & I2C_STAR2_MSL)                 // repeated start?
+    while(!(I2C1->STAR1 & I2C_STAR1_BTF));        // -> wait for last byte
+  else while(I2C1->STAR2 & I2C_STAR2_BUSY);       // wait until bus ready
   I2C1->CTLR1 |= I2C_CTLR1_START;                 // set START condition
   while(!(I2C1->STAR1 & I2C_STAR1_SB));           // wait for START generated
   I2C1->DATAR = addr;                             // send slave address + R/W bit
@@ -70,7 +73,7 @@ void I2C_stop(void) {
 }
 
 // Send data buffer via I2C bus and stop
-void I2C_writeBuffer(uint8_t* buf, uint16_t len) {
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len) {
   while(len--) I2C_write(*buf++);           // write buffer
   I2C_stop();                               // stop transmission
 }

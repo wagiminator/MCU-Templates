@@ -23,7 +23,6 @@ TARGET    = firmware
 INCLUDE   = include
 SOURCE    = src
 BIN       = bin
-TOOLS     = tools
 
 # Microcontroller Settings
 FREQ_SYS  = 56000000

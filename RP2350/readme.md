@@ -15,7 +15,7 @@ The RP2350 from Raspberry Pi is a 32-bit microcontroller with two Arm® Cortex®
 The boot ROM contains a USB bootloader (BOOTSEL mode), which appears as a mass storage device (RP2350 drive) for UF2 files and as a PICOBOOT interface (used by rpprog and picotool). It is started by holding the BOOTSEL button (flash chip select pulled low) during reset or power-up, or by the firmware. In contrast to the RP2040, the RP2350 does not need a second stage bootloader: the boot ROM sets up the flash interface itself and starts the firmware, if it finds a valid image definition block (IMAGE_DEF) within the first 4KB of the flash.
 
 This template is a lightweight starting point for bare-metal firmware development in C without the Raspberry Pi Pico SDK, any HAL or IDE. It contains:
-- a makefile
+- a makefile and a PlatformIO configuration
 - linker scripts
 - an image definition block, startup code and system configuration
 - basic GPIO, pin interrupt and ADC functions
@@ -85,6 +85,8 @@ The Raspberry Pi Pico 2 has the same form factor and pinout as the Raspberry Pi 
 | Path | Description |
 |:-|:-|
 | template/makefile | Makefile for compiling and uploading (GCC ARM toolchain, rpprog, OpenOCD) |
+| template/platformio.ini | Configuration file for PlatformIO |
+| template/linkflags.py | Additional linker flags for PlatformIO |
 | template/ld/ | Linker scripts for 2/4/8/16MB flash (vector table at 0x10000000, IMAGE_DEF block, SRAM 520KB) |
 | template/src/main.c | Example program (blinking LED on GP25) |
 | template/src/system.c/h | IMAGE_DEF block, startup code, vector table, pin designators, clock (XOSC, PLLs, tick generators), RTC (calendar on the AON timer), delay, watchdog, sleep/dormant, reset, bootloader, boot ROM, CRC, DMA and interrupt functions |
@@ -102,6 +104,7 @@ The *libraries* folder contains optional libraries for the internal peripherals.
 | flash | Flash memory functions (via boot ROM and QMI direct mode): erase sectors, write pages/words, user data at the end of the flash, unique ID and JEDEC ID of the flash chip |
 | i2c | I2C master functions (I2C0/I2C1, polling) |
 | i2c_int | I2C master functions with interrupt (background transfer of write buffers) |
+| i2c_slave | I2C slave with register array (interrupt, optional register pointer for EEPROM-like access) |
 | i2c_soft | Software I2C master (bit-banging) on any pins |
 | millis | Millisecond and microsecond counter using the 64-bit TIMER0 (no interrupt) |
 | multicore | Start functions on core 1, inter-core FIFO and spinlocks (software spinlocks because of erratum RP2350-E2) |
@@ -146,15 +149,16 @@ Additionally:
 - The USB device libraries and the USB host libraries cannot be used at the same time.
 
 ## Compiling Firmware
+### Using the Makefile
 To use the *makefile*, some additional software components must be installed to set up the toolchain.
 
-### Install GCC Toolchain for Compiling
+#### Install GCC Toolchain for Compiling
 ```
 sudo apt install build-essential gcc-arm-none-eabi libnewlib-arm-none-eabi
 ```
 The toolchain must support the Cortex-M33 (GCC 8 or newer).
 
-### Install Python3 and Programming Tools
+#### Install Python3 and Programming Tools
 ```
 sudo apt install python3 python3-pip
 pip install rpprog
@@ -165,7 +169,7 @@ echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="2e8a", ATTR{idProduct}=="000f", MODE="6
 sudo udevadm control --reload-rules
 ```
 
-### Compiling/Uploading
+#### Compiling/Uploading
 Edit the *makefile* according to the needs of the project (e.g. `F_CPU`, `LDSCRIPT`). Use one of the following commands inside the *template* folder to compile/upload:
 
 ```
@@ -182,6 +186,16 @@ make clean     remove all build files
 Supported values for `F_CPU`: 12MHz (crystal oscillator without PLL) and 16MHz to 150MHz, if the frequency can be generated exactly by the PLL, e.g. 150 (default), 144, 133, 125, 120, 100, 96, 72, 64, 50, 48, 36, 32 and 24MHz.
 
 The code is compiled for the Cortex-M33 with the single precision FPU (`-mfloat-abi=softfp -mfpu=fpv5-sp-d16`). The FPU is enabled in the startup code (`SYS_FPU_EN` in *system.h*). If the FPU is disabled, the floating point options must also be removed from `CPUARCH` in the *makefile*.
+
+### Using PlatformIO
+- Install [PlatformIO](https://platformio.org). Linux/Mac users may also need to install [pyenv](https://realpython.com/intro-to-pyenv).
+- Click on "Open Project" and select the *template* folder with the *platformio.ini* file.
+- Edit the *platformio.ini* according to the needs of the project and your programmer.
+- Connect the board in USB bootloader mode, then click "Upload".
+
+The file *linkflags.py* contains linker flags that cannot be set in the *platformio.ini*. No framework is used, only the source files of the template are compiled.
+
+There is no wrapper file for the Arduino IDE, because the [arduino-pico core](https://github.com/earlephilhower/arduino-pico) always uses the linker script, startup code and binary libraries of the Pico SDK, which conflicts with this template.
 
 ## Uploading Firmware
 ### Via USB Bootloader (BOOTSEL Mode)

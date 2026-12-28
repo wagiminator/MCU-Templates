@@ -9,7 +9,7 @@
 // Transfer state
 static uint16_t I2C_pending;      // held back data byte (bit 15: valid)
 static uint8_t  I2C_addr;         // current target address (with R/W bit)
-static uint8_t  I2C_restart;      // next command needs a repeated start
+static uint8_t  I2C_repeat;      // next command needs a repeated start
 static uint8_t  I2C_sent;         // something was sent in this transaction
 static uint8_t  I2C_abort;        // transfer was aborted (NACK)
 
@@ -32,9 +32,9 @@ static uint8_t I2C_checkAbort(void) {
 
 // Push command into TX FIFO
 static void I2C_command(uint32_t cmd) {
-  if(I2C_restart) {
+  if(I2C_repeat) {
     cmd |= I2C_IC_DATA_CMD_RESTART;               // repeated start before this byte
-    I2C_restart = 0;
+    I2C_repeat = 0;
   }
   while(!(I2C_DEV->IC_STATUS & I2C_IC_STATUS_TFNF)) {  // wait for space in TX FIFO
     if(I2C_checkAbort()) return;
@@ -99,7 +99,7 @@ void I2C_start(uint8_t addr) {
   while(I2C_INT_busy);                            // wait for buffer transfer
   if((I2C_sent || (I2C_pending & I2C_PENDING)) && !I2C_abort) { // repeated start
     I2C_flush(0);                                 // send held back byte
-    I2C_restart = 1;
+    I2C_repeat = 1;
     I2C_addr = addr;
     return;
   }
@@ -111,7 +111,7 @@ void I2C_start(uint8_t addr) {
   (void)I2C_DEV->IC_CLR_STOP_DET;
   I2C_addr    = addr;
   I2C_pending = 0;
-  I2C_restart = 0;
+  I2C_repeat = 0;
   I2C_sent    = 0;
   I2C_abort   = 0;
 }
@@ -158,7 +158,7 @@ uint8_t I2C_nack(void) {
 }
 
 // Send data buffer via I2C bus and stop (interrupt driven, returns immediately)
-void I2C_writeBuffer(uint8_t* buf, uint16_t len) {
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len) {
   while(I2C_INT_busy);                            // wait for previous transfer
   if(I2C_checkAbort()) return;                    // transfer aborted (NACK)?
   if(!len) {                                      // nothing to send?
@@ -188,9 +188,9 @@ static void I2C_ISR(void) {
   }
   while(I2C_INT_len && (I2C_DEV->IC_STATUS & I2C_IC_STATUS_TFNF)) {
     uint32_t cmd = *I2C_INT_ptr++;                // next data byte
-    if(I2C_restart) {                             // repeated start before this byte
+    if(I2C_repeat) {                             // repeated start before this byte
       cmd |= I2C_IC_DATA_CMD_RESTART;
-      I2C_restart = 0;
+      I2C_repeat = 0;
     }
     if(!--I2C_INT_len) cmd |= I2C_IC_DATA_CMD_STOP; // last byte with STOP
     I2C_DEV->IC_DATA_CMD = cmd;

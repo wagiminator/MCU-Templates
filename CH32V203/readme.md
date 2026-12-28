@@ -112,6 +112,7 @@ The *libraries* folder contains optional libraries for the internal peripherals.
 | flash | Read, write and erase the flash memory (e.g. for storing user data at the end of the flash) |
 | i2c | I2C master functions (polling) |
 | i2c_dma | I2C master functions with DMA (background transfer of write buffers) |
+| i2c_slave | I2C slave with register array (interrupt, optional register pointer for EEPROM-like access) |
 | i2c_soft | Software I2C master (bit-banging) on any pins |
 | millis | Millisecond counter using the SysTick timer |
 | neo_spi | NeoPixel (WS2812) control using hardware SPI (MOSI pin) |
@@ -215,6 +216,8 @@ make clean     remove all build files
 - Click on "Open Project" and select the *template* folder with the *platformio.ini* file.
 - Edit the *platformio.ini* according to the needs of the project and your programmer.
 - Connect the WCH-LinkE to the target board, then click "Upload".
+
+There is no wrapper file for the Arduino IDE, because the [WCH core](https://github.com/openwch/arduino_core_ch32) always links all of its files including its own main function and startup code, which conflicts with this template.
 
 ## Uploading Firmware
 ### Via Factory built-in USB Bootloader

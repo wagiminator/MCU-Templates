@@ -9,7 +9,7 @@ The PY32F0xx series from PUYA are very low-cost 32-bit microcontrollers with an 
 They have a factory built-in UART bootloader. The PY32F002A, PY32F003 and PY32F030 are closely related and largely register-compatible with the STM32F0/G0 series.
 
 This template is a lightweight starting point for bare-metal firmware development in C without any HAL or IDE. It contains:
-- a makefile
+- a makefile and a PlatformIO configuration
 - linker scripts
 - a startup and system configuration
 - basic GPIO and ADC functions
@@ -77,6 +77,9 @@ Notes:
 | Path | Description |
 |:-|:-|
 | template/makefile | Makefile for compiling and uploading (GCC ARM toolchain) |
+| template/platformio.ini | Configuration file for PlatformIO |
+| template/linkflags.py | Additional linker flags for PlatformIO |
+| template/boards/ | Board definition for PlatformIO |
 | template/ld/ | Linker scripts (py32f002ax5/x6, py32f002bx5, py32f003x4/x6/x7/x8, py32f030x4/x6/x8, py32f031x6) |
 | template/src/main.c | Example program (blinking LED on PB0) |
 | template/src/system.c/h | Startup code, vector table, clock, power, sleep, watchdog and interrupt functions |
@@ -91,11 +94,14 @@ The *libraries* folder contains optional libraries for the internal peripherals.
 | Library | Description |
 |:-|:-|
 | debug_serial | Serial debug output (TX only) with simple printf, for debugging |
+| flash | Read, write and erase the flash memory (e.g. for storing user data at the end of the flash) |
 | i2c | I2C master functions (polling) |
 | i2c_dma | I2C master with DMA (background transfers) |
 | i2c_dma_tx | I2C master with DMA, TX only (e.g. for OLED displays) |
+| i2c_slave | I2C slave with register array (interrupt, optional register pointer for EEPROM-like access) |
 | i2c_soft | Software I2C master (bit-banging) on any pins |
 | i2c_tx | I2C master functions, TX only |
+| millis | Millisecond counter using a timer (TIM16 or TIM17) |
 | neo_spi | NeoPixel (WS2812) control using the hardware SPI (MOSI pin) |
 | print | Print functions (printf, numbers, strings) for the serial and other libraries |
 | pwm | PWM outputs on 4 channels of TIM1 (PA3, PB3, PA0, PA1) |
@@ -131,20 +137,21 @@ The PY32F0xx has no USB peripheral. The libraries in the *v-usb* folder implemen
 - This implementation of Software USB is still experimental.
 
 ## Compiling Firmware
+### Using the Makefile
 To use the *makefile*, some additional software components must be installed to set up the toolchain.
 
-### Install GCC Toolchain for Compiling
+#### Install GCC Toolchain for Compiling
 ```
 sudo apt install build-essential gcc-arm-none-eabi
 ```
 
-### Install Python3 and Programming Tools
+#### Install Python3 and Programming Tools
 ```
 sudo apt install python3 python3-pip
 pip install puyaisp tinyocd
 ```
 
-### Compiling/Uploading
+#### Compiling/Uploading
 Edit the *makefile* according to the needs of the project (e.g. `F_CPU`, `LDSCRIPT`). Select the chip with `TARGET` (name of the linker script, e.g. `py32f002ax5`); the firmware is named after `PROJECT`. By default, `make flash` uploads the firmware via the UART bootloader using *puyaisp*. To use an SWD programmer instead, change `ISPTOOL` to `tinyocd -f $(OUTPUT)/$(PROJECT).bin`. Use one of the following commands inside the *template* folder to compile/upload:
 
 ```
@@ -155,6 +162,16 @@ make bin       compile and build <firmware>.bin
 make flash     compile and upload to MCU
 make clean     remove all build files
 ```
+
+### Using PlatformIO
+- Install [PlatformIO](https://platformio.org). Linux/Mac users may also need to install [pyenv](https://realpython.com/intro-to-pyenv).
+- Click on "Open Project" and select the *template* folder with the *platformio.ini* file.
+- Edit the *platformio.ini* according to the needs of the project and your programmer.
+- Connect the upload tool (`upload_command`), then click "Upload".
+
+The file *linkflags.py* contains linker flags that cannot be set in the *platformio.ini*. The device is defined in the *boards* folder. No framework is used, only the source files of the template are compiled.
+
+There is no wrapper file for the Arduino IDE, because the [PY32 core](https://github.com/py32duino/arduino-py32) always links its own HAL library including startup code and interrupt handlers, which conflicts with this template.
 
 ## Uploading Firmware
 ### Via Factory built-in UART Bootloader

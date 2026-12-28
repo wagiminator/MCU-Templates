@@ -4,6 +4,9 @@
 
 #include "usb_composite.h"
 
+// Some parameters of the callback functions are not used
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+
 // ===================================================================================
 // HID reports
 // ===================================================================================

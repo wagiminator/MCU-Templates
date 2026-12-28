@@ -1,5 +1,5 @@
 // ===================================================================================
-// Basic I2C Master Functions for CH32X035/X034/X033                          * v1.0 *
+// Basic I2C Master Functions for CH32X035/X034/X033                          * v1.1 *
 // ===================================================================================
 //
 // Functions available:
@@ -57,7 +57,7 @@ void I2C_stop(void);            // I2C stop transmission
 void I2C_write(uint8_t data);   // I2C transmit one data byte via I2C
 uint8_t I2C_read(uint8_t ack);  // I2C receive one data byte from the slave
 
-void I2C_writeBuffer(uint8_t* buf, uint16_t len);
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len);
 void I2C_readBuffer(uint8_t* buf, uint16_t len);
 
 #define I2C_restart       I2C_start

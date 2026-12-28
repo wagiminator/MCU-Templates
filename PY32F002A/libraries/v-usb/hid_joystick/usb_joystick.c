@@ -4,6 +4,9 @@
 
 #include "usb_joystick.h"
 
+// Some parameters of the callback functions are not used
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+
 // ===================================================================================
 // Game Controller HID Reports
 // ===================================================================================

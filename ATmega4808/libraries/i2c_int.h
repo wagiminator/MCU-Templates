@@ -52,7 +52,7 @@ void I2C_write(uint8_t data);   // I2C transmit one data byte via I2C
 uint8_t I2C_read(uint8_t ack);  // I2C receive one data byte from slave
 void I2C_stop(void);            // I2C stop transmission
 
-void I2C_writeBuffer(uint8_t* buf, uint16_t len);
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len);
 extern volatile uint8_t I2C_INT_busy;   // buffer transfer ongoing flag
 #define I2C_busy()      (I2C_INT_busy)
 void I2C_readBuffer(uint8_t* buf, uint16_t len);

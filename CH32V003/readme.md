@@ -167,6 +167,8 @@ make clean     remove all build files
 - Edit the *platformio.ini* according to the needs of the project and your programmer.
 - Connect the WCH-LinkE to the target board, then click "Upload".
 
+There is no wrapper file for the Arduino IDE, because the [WCH core](https://github.com/openwch/arduino_core_ch32) always links all of its files including its own main function and startup code, which conflicts with this template.
+
 ## Uploading Firmware
 ### WCH-LinkE Programming and Debugging Device
 The CH32V003 has no built-in USB bootloader. It is programmed via its 1-wire serial debug interface (SDI). For this you need the [WCH-LinkE](http://www.wch-ic.com/products/WCH-Link.html) (pay attention to the "E" in the name), which can be purchased commercially. This debugging tool is compatible with most WCH RISC-V and ARM-based microcontrollers.

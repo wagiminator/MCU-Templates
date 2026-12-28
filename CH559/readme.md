@@ -11,10 +11,9 @@ The CH559 from WCH is an 8-bit microcontroller with an enhanced E8051 core that 
 The CH558 is a smaller variant with 32KB code flash, 5KB data flash and 4KB xRAM, without USB host. Both chips have a factory built-in bootloader for uploading firmware via USB (and UART).
 
 This template is a lightweight starting point for bare-metal firmware development in C with the SDCC compiler. It contains:
-- a makefile and a wrapper file for the Arduino IDE
+- a makefile, a PlatformIO configuration and a wrapper file for the Arduino IDE
 - the system, GPIO and delay functions
 - an example program
-- a simple upload tool
 
 Optional libraries for the internal peripherals, a USB CDC device library and USB host libraries for keyboards, mice and gamepads are also included.
 
@@ -73,13 +72,14 @@ Notes:
 | Path | Description |
 |:-|:-|
 | template/makefile | Makefile for compiling and uploading (SDCC toolchain) |
+| template/platformio.ini | Configuration file for PlatformIO |
+| template/linkflags.py | Additional linker flags for PlatformIO |
 | template/template.ino | Wrapper file for compiling with the Arduino IDE ([ch55xduino](https://github.com/DeqingSun/ch55xduino)) |
 | template/src/main.c | Example program (blinking LED on P2.5) |
 | template/src/system.h | Clock, sleep, watchdog, reset, interrupt and other system functions |
 | template/src/gpio.h | GPIO, wake-up pin, PWM and ADC functions |
 | template/src/delay.c/h | Delay functions (µs and ms) |
 | template/src/ch559.h | Register definitions |
-| template/tools/chprog.py | Simple Python tool for uploading via the USB bootloader (see *tools/readme.md*) |
 | libraries/ | Optional libraries for internal peripherals and USB (see below) |
 | datasheet/ | Datasheet(s) and the CH55x instruction set |
 
@@ -97,8 +97,14 @@ The *libraries* folder contains optional libraries for the internal peripherals,
 | neo | NeoPixel (WS2812) control on any P0-P3 pin (`PIN_NEO`, `NEO_GRB`, `NEO_COUNT` in *config.h*), timing calculated for all F_CPU >= 6MHz |
 | print | Lightweight print functions (strings, decimal and hex numbers) for any output function, much smaller than printf |
 | spi | Hardware SPI0 master functions |
+| timer | Periodic timer interrupt (TIMER0) |
 | uart | Basic UART0 (TIMER1 BAUD rate generator) and UART1 (16550 compatible with FIFO) functions |
 | uart_int | UART0 or UART1 with RX interrupt and ring buffer |
+| usb/hid_composite | USB HID composite device (keyboard, consumer control and mouse) |
+| usb/hid_data | USB HID raw data transfer |
+| usb/hid_keyboard | USB HID keyboard |
+| usb/hid_mouse | USB HID mouse |
+| usb/hid_multitouch | USB HID multitouch (digitizer) |
 | usb/usb_cdc | USB device: CDC (virtual serial port) |
 | usb_host/host_keyboard | USB host: keyboard (boot protocol, ASCII conversion with US layout, LEDs) |
 | usb_host/host_mouse | USB host: mouse (boot protocol, buttons, movement, wheel) |
@@ -134,8 +140,6 @@ sudo apt install python3 python3-pip
 pip install chprog
 ```
 
-The template also contains the simple programming tool *tools/chprog.py*, which only needs PyUSB (`pip install pyusb`).
-
 #### Give Access Permission to the Factory built-in USB Bootloader
 ```
 echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="4348", ATTR{idProduct}=="55e0", MODE="666"' | sudo tee /etc/udev/rules.d/99-ch55x.rules
@@ -144,7 +148,7 @@ sudo udevadm control --reload-rules
 ```
 
 #### Compiling/Uploading
-Edit the *makefile* according to the needs of the project. The system clock is set with `FREQ_SYS` (default 56MHz), the memory layout with `XRAM_LOC` (0x0100) and `CODE_SIZE` (0xF000 = 60KB; use 0x8000 for the CH558). By default, `make flash` uses *tools/chprog.py*. To use the chprog package from PyPI instead, change `ISPTOOL` to `chprog $(BIN)/$(TARGET).bin`. Use one of the following commands inside the *template* folder to compile/upload:
+Edit the *makefile* according to the needs of the project. The system clock is set with `FREQ_SYS` (default 56MHz), the memory layout with `XRAM_LOC` (0x0100) and `CODE_SIZE` (0xF000 = 60KB; use 0x8000 for the CH558). By default, `make flash` uploads the firmware via the USB bootloader using *chprog*. Use one of the following commands inside the *template* folder to compile/upload:
 
 ```
 make all       compile, build and keep all files
@@ -153,6 +157,14 @@ make bin       compile and build <firmware>.bin
 make flash     compile, build and upload to MCU
 make clean     remove all build files
 ```
+
+### Using PlatformIO
+- Install [PlatformIO](https://platformio.org). Linux/Mac users may also need to install [pyenv](https://realpython.com/intro-to-pyenv).
+- Click on "Open Project" and select the *template* folder with the *platformio.ini* file.
+- Edit the *platformio.ini* according to the needs of the project and your programmer.
+- Connect the board in USB bootloader mode (needs [chprog](https://pypi.org/project/chprog/)), then click "Upload".
+
+The file *linkflags.py* contains linker flags that cannot be set in the *platformio.ini*. No framework is used, only the source files of the template are compiled.
 
 ### Using the Arduino IDE
 The template can also be compiled with the Arduino IDE and [ch55xduino](https://github.com/DeqingSun/ch55xduino). Follow the instructions in *template.ino*; note the recommended ch55xduino version mentioned there. The *.ino* file must have the same name as the folder in which it is located, and the *src* folder must be present.
@@ -165,7 +177,7 @@ On Linux you do not need to install a driver, but you need to grant access permi
 A brand-new chip starts automatically in bootloader mode as soon as it is connected to the PC via USB. Once firmware has been uploaded, the bootloader must be started manually for new uploads. To do this, disconnect the board from the USB port and all voltage sources. Press and hold the BOOT button of the development board while reconnecting the board to the USB port of your PC. The chip now starts in bootloader mode, the BOOT button can be released and new firmware can be uploaded within the next couple of seconds.
 
 ### Uploading Firmware Binary
-- **chprog**: If [Python3](https://www.pythontutorial.net/getting-started/install-python/) is installed, use the platform-independent open-source command-line tool [chprog](https://pypi.org/project/chprog/) (`pip install chprog`) or the included *tools/chprog.py*:
+- **chprog**: If [Python3](https://www.pythontutorial.net/getting-started/install-python/) is installed, use the platform-independent open-source command-line tool [chprog](https://pypi.org/project/chprog/) (`pip install chprog`):
   ```
   chprog <firmware>.bin
   ```

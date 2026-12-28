@@ -1,5 +1,5 @@
 // ===================================================================================
-// Basic I2C Master Functions for PY32F0xx (DMA, TX only)                     * v1.2 *
+// Basic I2C Master Functions for PY32F0xx (DMA, TX only)                     * v1.3 *
 // ===================================================================================
 // 2023 by Stefan Wagner:   https://github.com/wagiminator
 
@@ -127,7 +127,12 @@ void I2C_init(void) {
 
 // Start I2C transmission (addr must contain R/W bit)
 void I2C_start(uint8_t addr) {
-  while(I2C1->SR2 & I2C_SR2_BUSY);                // wait until bus ready
+  while(I2C1->CR2 & I2C_CR2_DMAEN);               // wait for DMA transfer
+  while(I2C1->CR1 & I2C_CR1_STOP);                // wait for pending STOP condition
+  if(I2C1->SR2 & I2C_SR2_MSL) {                   // repeated start?
+    if(I2C_txflag) while(!(I2C1->SR1 & I2C_SR1_BTF)); // -> wait for last byte
+  }
+  else while(I2C1->SR2 & I2C_SR2_BUSY);           // wait until bus ready
   I2C1->CR1 |= I2C_CR1_START;                     // set START condition
   while(!(I2C1->SR1 & I2C_SR1_SB));               // wait for START generated
   I2C1->DR = addr;                                // send slave address + R/W bit
@@ -150,13 +155,13 @@ void I2C_stop(void) {
 }
 
 // Send data buffer via I2C bus
-void I2C_writeBuffer(uint8_t* buf, uint16_t len) {
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len) {
   if(!len) {                                      // nothing to send?
     I2C1->CR1 |= I2C_CR1_STOP;                    // -> set STOP condition
     return;
   }
-  I2C_DMA_CHAN->CNDTR = len + 1;                  // number of bytes to be transfered
-  I2C_DMA_CHAN->CMAR  = (uint32_t)buf - 1;        // memory address
+  I2C_DMA_CHAN->CNDTR = len;                      // number of bytes to be transfered
+  I2C_DMA_CHAN->CMAR  = (uint32_t)buf;            // memory address
   I2C_DMA_CHAN->CCR  |= DMA_CCR_EN;               // enable DMA channel
   I2C1->CR2          |= I2C_CR2_DMAEN;            // enable DMA request
 }

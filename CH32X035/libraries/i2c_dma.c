@@ -1,5 +1,5 @@
 // ===================================================================================
-// I2C Master Functions with DMA for CH32X035/X034/X033                       * v1.0 *
+// I2C Master Functions with DMA for CH32X035/X034/X033                       * v1.1 *
 // ===================================================================================
 // 2026 by Stefan Wagner:   https://github.com/wagiminator
 
@@ -19,7 +19,6 @@
 #else
   #define I2C_MAP_RM  5
 #endif
-
 
 // I2C module clock (PCLK = F_CPU) in MHz; FREQ[5:0] must be 2..48
 #define I2C_PCLK_MHZ  (F_CPU / 1000000)
@@ -138,7 +137,7 @@ void I2C_stop(void) {
 }
 
 // Send data buffer via I2C bus using DMA and stop (returns immediately)
-void I2C_writeBuffer(uint8_t* buf, uint16_t len) {
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len) {
   if(!len) {                                      // nothing to send?
     I2C_stop();                                   // -> just stop
     return;

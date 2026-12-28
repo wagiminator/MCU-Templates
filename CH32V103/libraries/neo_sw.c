@@ -1,5 +1,5 @@
 // ===================================================================================
-// Basic NeoPixel Functions using Software Bit-banging for CH32V103           * v1.0 *
+// Basic NeoPixel Functions using Software Bit-banging for CH32V103           * v1.1 *
 // ===================================================================================
 //
 // Basic control functions for 800kHz addressable LEDs (NeoPixel). A simplified 
@@ -97,9 +97,9 @@ void NEO_update(void) {
   NEO_TIMx->ATRLR  = 0xFFFF;                // full 16-bit range
   NEO_TIMx->SWEVGR = TIM_UG;                // load prescaler
   NEO_TIMx->CTLR1  = TIM_CEN;               // start timer
-  __disable_irq();                          // timing critical
-  for(i=3*NEO_COUNT; i; i--) NEO_sendByte(*ptr++);
-  __enable_irq();
+  INT_ATOMIC_BLOCK {                        // timing critical
+    for(i=3*NEO_COUNT; i; i--) NEO_sendByte(*ptr++);
+  }
   NEO_TIMx->CTLR1  = 0;                     // stop timer
   NEO_latch();
 }

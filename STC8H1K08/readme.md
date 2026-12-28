@@ -8,7 +8,7 @@ The STC8H1K08 from STC is a cost-effective 8-bit microcontroller with an ultra-h
 It has a factory built-in UART bootloader, so firmware can be uploaded with a simple USB-to-serial converter.
 
 This template is a lightweight starting point for bare-metal firmware development in C with the SDCC compiler. It contains:
-- a makefile
+- a makefile and a PlatformIO configuration
 - the system, GPIO and delay functions
 - the register definitions
 - an example program
@@ -72,6 +72,7 @@ Notes:
 | Path | Description |
 |:-|:-|
 | template/makefile | Makefile for compiling and uploading (SDCC toolchain) |
+| template/platformio.ini | Configuration file for PlatformIO |
 | template/src/main.c | Example program (blinking LED on P3.4) |
 | template/src/system.h | Clock, sleep, watchdog, reset, interrupt and other system functions |
 | template/src/gpio.h | GPIO, PWM, ADC and comparator functions |
@@ -90,8 +91,11 @@ The *libraries* folder contains optional libraries for the internal peripherals.
 | debug_serial | Serial debug output (TX only) via UART1 or UART2 with a simple printf |
 | eeprom | Read, write and erase the data flash (EEPROM/IAP) |
 | i2c | I2C master functions using the hardware I2C module |
+| millis | Millisecond counter using TIMER0 or TIMER2 (auto-reload, no drift) |
 | neo | NeoPixel (WS2812) control on any pin, timing is calculated from `F_CPU` |
+| print | Lightweight print functions (strings, decimal and hex numbers) for any output function, much smaller than printf |
 | spi | SPI master functions using the hardware SPI module |
+| timer | Periodic timer interrupt (TIMER0, auto-reload) |
 | uart | Basic UART1 and UART2 functions (polling) |
 | uart1_int | UART1 with RX interrupt and ring buffer |
 | uart_tx_soft | Software UART (TX only) on any pin |
@@ -99,20 +103,21 @@ The *libraries* folder contains optional libraries for the internal peripherals.
 Since SDCC requires interrupt service routines to be visible in the file containing `main()`, the ISR of interrupt-driven libraries (e.g. *uart1_int*) must be defined in *main.c* (see the respective header file).
 
 ## Compiling Firmware
+### Using the Makefile
 To use the *makefile*, some additional software components must be installed to set up the toolchain.
 
-### Install SDCC Toolchain for Compiling
+#### Install SDCC Toolchain for Compiling
 ```
 sudo apt install build-essential sdcc
 ```
 
-### Install Python3 and Programming Tool
+#### Install Python3 and Programming Tool
 ```
 sudo apt install python3 python3-pip
 pip install stc8isp
 ```
 
-### Compiling/Uploading
+#### Compiling/Uploading
 Edit the *makefile* according to the needs of the project (e.g. `F_CPU`, default 36MHz). The internal oscillator is trimmed to `F_CPU` by the programming tool during upload. Use one of the following commands inside the *template* folder to compile/upload:
 
 ```
@@ -122,6 +127,12 @@ make bin       compile and build <firmware>.bin
 make flash     compile, build and upload to MCU
 make clean     remove all build files
 ```
+
+### Using PlatformIO
+- Install [PlatformIO](https://platformio.org). Linux/Mac users may also need to install [pyenv](https://realpython.com/intro-to-pyenv).
+- Click on "Open Project" and select the *template* folder with the *platformio.ini* file.
+- Edit the *platformio.ini* according to the needs of the project and your programmer.
+- Connect a USB-to-serial converter (*stcgal*), then click "Upload".
 
 ## Uploading Firmware
 ### Via Factory built-in UART Bootloader

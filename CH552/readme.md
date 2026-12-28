@@ -9,10 +9,9 @@ The CH55x from WCH is a family of low-cost 8-bit microcontrollers with an enhanc
 A factory built-in USB bootloader allows uploading firmware directly via USB without an additional programming device.
 
 This template is a lightweight starting point for bare-metal firmware development in C with the SDCC compiler. It contains:
-- a makefile and a wrapper file for the Arduino IDE
+- a makefile, a PlatformIO configuration and a wrapper file for the Arduino IDE
 - the system, GPIO and delay functions
 - an example program
-- a simple upload tool
 
 Optional libraries for the internal peripherals and for USB devices are also included.
 
@@ -77,13 +76,14 @@ Notes:
 | Path | Description |
 |:-|:-|
 | template/makefile | Makefile for compiling and uploading (SDCC toolchain) |
+| template/platformio.ini | Configuration file for PlatformIO |
+| template/linkflags.py | Additional linker flags for PlatformIO |
 | template/template.ino | Wrapper file for compiling with the Arduino IDE ([ch55xduino](https://github.com/DeqingSun/ch55xduino)) |
 | template/src/main.c | Example program (blinking LED on P3.3) |
 | template/src/system.h | Clock, sleep, watchdog, reset, interrupt and other system functions |
 | template/src/gpio.h | GPIO, wake-up pin, PWM and ADC functions |
 | template/src/delay.c/h | Delay functions (µs and ms) |
 | template/src/ch554.h | Register definitions |
-| template/tools/chprog.py | Simple Python tool for uploading via the USB bootloader (see *tools/readme.md*) |
 | libraries/ | Optional libraries for internal peripherals and USB (see below) |
 | datasheet/ | Datasheet(s) and the CH55x instruction set |
 
@@ -102,6 +102,7 @@ The *libraries* folder contains optional libraries for the internal peripherals 
 | print | Lightweight print functions (strings, decimal and hex numbers) for any output function, much smaller than printf |
 | spi | Hardware SPI master functions |
 | tim2 | TIMER2 capture (period/pulse measurement on T2/T2EX), counter and clock output, header only |
+| timer | Periodic timer interrupt (TIMER0) |
 | touch | Capacitive touch key functions (thresholds in *config.h*) |
 | typec | USB Type-C CC pull-up/pull-down control and detection of the source current (CH552/CH554), header only |
 | uart | Basic UART0/UART1 functions (polling, no buffer) |
@@ -157,8 +158,6 @@ sudo apt install python3 python3-pip
 pip install chprog
 ```
 
-The template also contains the simple programming tool *tools/chprog.py*, which only needs PyUSB (`pip install pyusb`).
-
 #### Give Access Permission to the Factory built-in USB Bootloader
 ```
 echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="4348", ATTR{idProduct}=="55e0", MODE="666"' | sudo tee /etc/udev/rules.d/99-ch55x.rules
@@ -167,7 +166,7 @@ sudo udevadm control --reload-rules
 ```
 
 #### Compiling/Uploading
-Edit the *makefile* according to the needs of the project. The system clock is set with `FREQ_SYS` (default 16MHz), the memory layout with `XRAM_LOC` (0x0100) and `CODE_SIZE` (0x3800 = 14KB). By default, `make flash` uses *tools/chprog.py*. To use the chprog package from PyPI instead, change `ISPTOOL` to `chprog $(BIN)/$(TARGET).bin`. Use one of the following commands inside the *template* folder to compile/upload:
+Edit the *makefile* according to the needs of the project. The system clock is set with `FREQ_SYS` (default 16MHz), the memory layout with `XRAM_LOC` (0x0100) and `CODE_SIZE` (0x3800 = 14KB). By default, `make flash` uploads the firmware via the USB bootloader using *chprog*. Use one of the following commands inside the *template* folder to compile/upload:
 
 ```
 make all       compile, build and keep all files
@@ -176,6 +175,14 @@ make bin       compile and build <firmware>.bin
 make flash     compile, build and upload to MCU
 make clean     remove all build files
 ```
+
+### Using PlatformIO
+- Install [PlatformIO](https://platformio.org). Linux/Mac users may also need to install [pyenv](https://realpython.com/intro-to-pyenv).
+- Click on "Open Project" and select the *template* folder with the *platformio.ini* file.
+- Edit the *platformio.ini* according to the needs of the project and your programmer.
+- Connect the board in USB bootloader mode (needs [chprog](https://pypi.org/project/chprog/)), then click "Upload".
+
+The file *linkflags.py* contains linker flags that cannot be set in the *platformio.ini*. No framework is used, only the source files of the template are compiled.
 
 ### Using the Arduino IDE
 The template can also be compiled with the Arduino IDE and [ch55xduino](https://github.com/DeqingSun/ch55xduino). Follow the instructions in *template.ino*; note the recommended ch55xduino version mentioned there. The *.ino* file must have the same name as the folder in which it is located, and the *src* folder must be present.
@@ -188,7 +195,7 @@ On Linux you do not need to install a driver, but you need to grant access permi
 A brand-new chip starts automatically in bootloader mode as soon as it is connected to the PC via USB. Once firmware has been uploaded, the bootloader must be started manually for new uploads. To do this, disconnect the board from the USB port and all voltage sources. Press and hold the BOOT button (which pulls P3.6/D+ high) while reconnecting the board to the USB port of your PC. The chip now starts in bootloader mode, the BOOT button can be released and new firmware can be uploaded within the next couple of seconds. The firmware itself can also jump to the bootloader (see `BOOT_now()` in *system.h*).
 
 ### Uploading Firmware Binary
-- **chprog**: If [Python3](https://www.pythontutorial.net/getting-started/install-python/) is installed, use the platform-independent open-source command-line tool [chprog](https://pypi.org/project/chprog/) (`pip install chprog`) or the included *tools/chprog.py*:
+- **chprog**: If [Python3](https://www.pythontutorial.net/getting-started/install-python/) is installed, use the platform-independent open-source command-line tool [chprog](https://pypi.org/project/chprog/) (`pip install chprog`):
   ```
   chprog <firmware>.bin
   ```

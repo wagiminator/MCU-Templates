@@ -174,7 +174,7 @@ uint8_t I2C_nack(void) {
 }
 
 // Send data buffer via I2C bus and stop (DMA, returns immediately, see notes)
-void I2C_writeBuffer(uint8_t* buf, uint16_t len) {
+void I2C_writeBuffer(const uint8_t* buf, uint16_t len) {
   if((I2C_state == I2C_ST_ADDR) && len && (len < 256) && !(I2C_addr & 1)) {
     I2C_SER->I2CM.CTRLB.reg = SERCOM_I2CM_CTRLB_SMEN;     // smart mode (needed for DMA)
     I2C_sync();
