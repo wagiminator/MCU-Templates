@@ -182,6 +182,7 @@ A brand-new chip starts automatically in bootloader mode as soon as it is connec
   chprog <firmware>.bin
   ```
 - **Web app**: Use the [WCH USB Programmer web app](https://wagiminator.github.io/apps/chprog/). It only works in Chrome, Edge or Opera on a desktop computer and needs the WinUSB driver on Windows.
+- **Native app**: Use the [WCH USB Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/CHProg) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser. On Linux, the udev rules mentioned above are required, on Windows the WinUSB driver (install it with [Zadig](https://zadig.akeo.ie/)).
 - **WCHISPTool**: WCH offers the free but closed-source software [WCHISPTool](https://www.wch.cn/downloads/WCHISPTool_Setup_exe.html) for Windows. Open the *<firmware>.hex* file and upload it to the microcontroller.
 
 ## Notes and Tips
@@ -199,6 +200,7 @@ A brand-new chip starts automatically in bootloader mode as soon as it is connec
 - [MCU Flash Tools](https://github.com/wagiminator/MCU-Flash-Tools)
 - [chprog on PyPI](https://pypi.org/project/chprog/)
 - [WCH USB Programmer Web App](https://wagiminator.github.io/apps/chprog/)
+- [WCH USB Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/CHProg)
 - [MCU Development Boards](https://github.com/wagiminator/Development-Boards)
 - [ch55xduino](https://github.com/DeqingSun/ch55xduino)
 - [WCH: CH559 Datasheet](http://www.wch-ic.com/downloads/CH559DS1_PDF.html)

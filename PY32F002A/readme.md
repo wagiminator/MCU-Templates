@@ -197,6 +197,7 @@ Then upload the firmware with one of the following tools:
   puyaisp -f <firmware>.bin
   ```
 - **Web app**: Use the [PUYA ISP Programmer web app](https://wagiminator.github.io/apps/puyaisp/). It only works in Chrome, Edge or Opera on a desktop computer. With a USB-to-serial converter whose DTR/RTS lines are wired to BOOT0 and NRST, the bootloader is started automatically.
+- **Native app**: Use the [PUYA ISP Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/PuyaISP) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 
 The PY32F002B has no UART bootloader and can only be programmed via SWD.
 
@@ -220,6 +221,7 @@ SWD Programmer      PY32F0xx
   ```
   Further useful options: `-u` removes the read protection (erases the chip), `-e` erases the chip, `-B` enables the BOOT0 pin and `-G`/`-R` configure NRST as GPIO or reset pin.
 - **Web app**: Use the [SWD Programmer web app](https://wagiminator.github.io/apps/swdprog/). It supports CMSIS-DAP, ST-Link and J-Link programmers and only works in Chrome, Edge or Opera on a desktop computer.
+- **Native app**: Use the [SWD Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/SWDProg) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 - **pyOCD**: [pyOCD](https://pyocd.io/) can also be used for uploading and debugging (`pip install pyocd`, `pyocd pack install PY32F002Ax5`, `pyocd load <firmware>.bin -t py32f002ax5`).
 
 ## Notes and Tips
@@ -240,7 +242,9 @@ SWD Programmer      PY32F0xx
 - [puyaisp on PyPI](https://pypi.org/project/puyaisp/)
 - [tinyocd on PyPI](https://pypi.org/project/tinyocd/)
 - [PUYA ISP Programmer Web App](https://wagiminator.github.io/apps/puyaisp/)
+- [PUYA ISP Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/PuyaISP)
 - [SWD Programmer Web App](https://wagiminator.github.io/apps/swdprog/)
+- [SWD Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/SWDProg)
 - [MCU Development Boards](https://github.com/wagiminator/Development-Boards)
 - [PUYA Semiconductor](https://www.puyasemi.com/)
 

@@ -37,6 +37,7 @@ In the [Libraries](https://github.com/wagiminator/MCU-Templates/tree/main/Librar
 
 ## Links
 - [MCU Flash Tools](https://github.com/wagiminator/MCU-Flash-Tools)
+- [Native Flash Apps](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps) (graphical flash tools for Linux, Windows and macOS)
 - [MCU Development Boards](https://github.com/wagiminator/Development-Boards)
 - [AVR Development Boards](https://github.com/wagiminator/AVR-Development-Boards)
 - [SAMD Development Boards](https://github.com/wagiminator/SAMD-Development-Boards)

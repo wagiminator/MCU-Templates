@@ -154,9 +154,9 @@ The resistor and the diode prevent the MCU from being powered via the data lines
   ```
   stc8isp -p /dev/ttyUSB0 -t 36000000 -f <firmware>.bin
   ```
+- **Web app**: Use the [STC ISP Programmer web app](https://wagiminator.github.io/apps/stcisp/). It only works in Chrome, Edge or Opera on a desktop computer.
+- **Native app**: Use the [STC ISP Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/STCISP) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 - **STC-ISP**: STC offers the free but closed-source software [STC-ISP](https://www.stcmicro.com/rjxz.html) for Windows.
-
-There is currently no web app for STC microcontrollers.
 
 ## Notes and Tips
 - The template uses `F_CPU` = 36MHz by default. The internal oscillator is trimmed to this value during upload by stc8isp (`-t` option). If another tool is used, the IRC must be trimmed accordingly.
@@ -170,6 +170,8 @@ There is currently no web app for STC microcontrollers.
 ## Links
 - [MCU Flash Tools](https://github.com/wagiminator/MCU-Flash-Tools)
 - [stc8isp on PyPI](https://pypi.org/project/stc8isp/)
+- [STC ISP Programmer Web App](https://wagiminator.github.io/apps/stcisp/)
+- [STC ISP Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/STCISP)
 - [MCU Development Boards](https://github.com/wagiminator/Development-Boards)
 - [STC: STC8H Product Information](https://www.stcmicro.com/)
 - [STC-ISP Software](https://www.stcmicro.com/rjxz.html)

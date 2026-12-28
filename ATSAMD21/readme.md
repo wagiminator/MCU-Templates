@@ -240,6 +240,7 @@ SWD Programmer      SAMD21
   ```
   Further useful options: `-u` removes the security bit (erases the chip), `-e` erases the chip and `-l` sets the security bit. If a bootloader is protected by the BOOTPROT fuse, the protected area cannot be overwritten.
 - **Web app**: Use the [SWD Programmer web app](https://wagiminator.github.io/apps/swdprog/). It supports CMSIS-DAP, ST-Link and J-Link programmers and only works in Chrome, Edge or Opera on a desktop computer.
+- **Native app**: Use the [SWD Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/SWDProg) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 - **pyOCD**: [pyOCD](https://pyocd.io/) can also be used for uploading and debugging (e.g. `pip install pyocd`, `pyocd pack install ATSAMD21G18A`, `pyocd load <firmware>.bin -t atsamd21g18a`).
 - **edbg / OpenOCD**: Alex Taradov's [edbg](https://github.com/ataradov/edbg) and [OpenOCD](https://openocd.org/) (target *at91samdXX*) also support the SAMD21.
 
@@ -269,6 +270,7 @@ With the UF2 bootloader, the firmware can also be converted into a *.uf2* file (
 - [MCU Flash Tools](https://github.com/wagiminator/MCU-Flash-Tools)
 - [tinyocd on PyPI](https://pypi.org/project/tinyocd/)
 - [SWD Programmer Web App](https://wagiminator.github.io/apps/swdprog/)
+- [SWD Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/SWDProg)
 - [SAMD Development Boards](https://github.com/wagiminator/SAMD-Development-Boards)
 - [Alex Taradov: MCU Starter Projects](https://github.com/ataradov/mcu-starter-projects/tree/master/samd21)
 - [Microchip: ATSAMD21G18](https://www.microchip.com/en-us/product/atsamd21g18)

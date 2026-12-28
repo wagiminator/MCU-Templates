@@ -196,6 +196,8 @@ There is no wrapper file for the Arduino IDE, because the [arduino-pico core](ht
 ### Via USB Bootloader (BOOTSEL Mode)
 Hold the BOOTSEL button while connecting the board to the PC via USB (or while pressing the RESET/RUN button, if available), then release the button. The RP2040 appears as a mass storage device named RPI-RP2 and as a PICOBOOT device.
 - **rpprog**: `make flash` uploads the binary file with [rpprog](https://github.com/wagiminator/MCU-Flash-Tools) (`rpprog -b -f bin/<firmware>.bin`). The firmware is written, verified and started. rpprog also accepts UF2, HEX and ELF files.
+- **Web app**: Use the [RP2040/RP2350 Programmer web app](https://wagiminator.github.io/apps/rpprog/). It only works in Chrome, Edge or Opera on a desktop computer.
+- **Native app**: Use the [RP2040/RP2350 Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/RPProg) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 - **From the firmware**: `BOOT_now()` restarts the RP2040 into the USB bootloader. With the *usb_cdc* library, the bootloader is also entered when the host opens the serial port with 1200 baud and closes it again. `rpprog -b` does this automatically (`make flash`, or `make reboot` to only restart into the bootloader), so the BOOTSEL button is not needed for further uploads.
 - **Drag and drop**: The RPI-RP2 drive only accepts UF2 files. If needed, the binary file can be converted with picotool, e.g. `picotool uf2 convert bin/<firmware>.bin <firmware>.uf2 -o 0x10000000 --family rp2040`, and then copied to the drive.
 
@@ -230,6 +232,8 @@ The Raspberry Pi Debug Probe also provides a UART (connect its RX to GP0 for the
 
 ## Links
 - [MCU Flash Tools](https://github.com/wagiminator/MCU-Flash-Tools)
+- [RP2040/RP2350 Programmer Web App](https://wagiminator.github.io/apps/rpprog/)
+- [RP2040/RP2350 Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/RPProg)
 - [Raspberry Pi: RP2040 Datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf)
 - [Raspberry Pi: Pico Datasheet](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf)
 - [Raspberry Pi: Pico SDK](https://github.com/raspberrypi/pico-sdk)

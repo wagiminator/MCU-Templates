@@ -197,6 +197,7 @@ Disconnect the board from the USB port and all voltage sources. Pull BOOT0 high 
   chprog <firmware>.bin
   ```
 - **Web app**: Use the [WCH USB Programmer web app](https://wagiminator.github.io/apps/chprog/). It only works in Chrome, Edge or Opera on a desktop computer. On Linux, the udev rules mentioned above are required. On Windows, the web app needs the WinUSB driver (install it with [Zadig](https://zadig.akeo.ie/)); the libusb-win32 and CH372 drivers do not work in browsers.
+- **Native app**: Use the [WCH USB Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/CHProg) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser. On Linux, the udev rules mentioned above are required, on Windows the WinUSB driver (install it with [Zadig](https://zadig.akeo.ie/)).
 - **WCHISPTool**: WCH offers the free but closed-source software [WCHISPTool](https://www.wch.cn/downloads/WCHISPTool_Setup_exe.html) for Windows. Open the *<firmware>.hex* file and upload it to the microcontroller.
 
 ### Via 2-Wire Serial Debug Interface
@@ -228,6 +229,7 @@ More information can be found in the [WCH-Link User Manual](http://www.wch-ic.co
   rvprog -f <firmware>.bin
   ```
 - **Web app**: Use the [WCH RISC-V Programmer web app](https://wagiminator.github.io/apps/rvprog/). It only works in Chrome, Edge or Opera on a desktop computer.
+- **Native app**: Use the [WCH RISC-V Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/RVProg) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 - **WCH-LinkUtility**: WCH offers the free but closed-source software [WCH-LinkUtility](https://www.wch.cn/downloads/WCH-LinkUtility_ZIP.html) for Windows. Select the "WCH-LinkRV" mode, open the *<firmware>.hex* file and upload it.
 - **minichlink**: The open-source tool [minichlink](https://github.com/cnlohr/ch32v003fun/tree/master/minichlink) by Charles Lohr (CNLohr) can be used with Windows, Linux and Mac.
 
@@ -244,7 +246,9 @@ There is currently no dedicated development board for the CH32V103. Generic boar
 - [chprog on PyPI](https://pypi.org/project/chprog/)
 - [rvprog on PyPI](https://pypi.org/project/rvprog/)
 - [WCH USB Programmer Web App](https://wagiminator.github.io/apps/chprog/)
+- [WCH USB Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/CHProg)
 - [WCH RISC-V Programmer Web App](https://wagiminator.github.io/apps/rvprog/)
+- [WCH RISC-V Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/RVProg)
 - [MCU Development Boards](https://github.com/wagiminator/Development-Boards)
 - [WCH: CH32V103 Product Page](https://www.wch-ic.com/products/CH32V103.html)
 - [WCH: CH32V103 Datasheet](https://www.wch-ic.com/downloads/CH32V103DS0_PDF.html)

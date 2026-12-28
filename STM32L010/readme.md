@@ -179,6 +179,7 @@ Then upload the firmware with one of the following tools:
   stm32isp -f <firmware>.bin
   ```
 - **Web app**: Use the [STM32 ISP Programmer web app](https://wagiminator.github.io/apps/stm32isp/). It only works in Chrome, Edge or Opera on a desktop computer. With a USB-to-serial converter whose DTR/RTS lines are wired to BOOT0 and NRST, the bootloader is started automatically.
+- **Native app**: Use the [STM32 ISP Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/STM32ISP) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 
 ### Via Serial Wire Debug Interface (SWD)
 Connect an SWD programmer (e.g. ST-Link V2, DAPLink/CMSIS-DAP, Raspberry Pi Debug Probe, WCH-LinkE in DAP mode or J-Link) to the SWDIO (PA13), SWCLK (PA14), GND and optionally NRST and VDD pins of the STM32L010.
@@ -200,6 +201,7 @@ SWD Programmer      STM32L010
   ```
   Further useful options: `-u` removes the read protection (erases the chip), `-e` erases the chip.
 - **Web app**: Use the [SWD Programmer web app](https://wagiminator.github.io/apps/swdprog/). It supports CMSIS-DAP, ST-Link and J-Link programmers and only works in Chrome, Edge or Opera on a desktop computer.
+- **Native app**: Use the [SWD Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/SWDProg) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 - **pyOCD**: [pyOCD](https://pyocd.io/) can also be used for uploading and debugging (`pip install pyocd`, `pyocd pack install STM32L010F4Px`, `pyocd load <firmware>.bin -t stm32l010f4px`).
 
 ## Notes and Tips
@@ -216,7 +218,9 @@ SWD Programmer      STM32L010
 - [stm32isp on PyPI](https://pypi.org/project/stm32isp/)
 - [tinyocd on PyPI](https://pypi.org/project/tinyocd/)
 - [STM32 ISP Programmer Web App](https://wagiminator.github.io/apps/stm32isp/)
+- [STM32 ISP Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/STM32ISP)
 - [SWD Programmer Web App](https://wagiminator.github.io/apps/swdprog/)
+- [SWD Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/SWDProg)
 - [MCU Development Boards](https://github.com/wagiminator/Development-Boards)
 - [ST: STM32L0 Series](https://www.st.com/en/microcontrollers-microprocessors/stm32l0-series.html)
 

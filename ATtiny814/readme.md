@@ -204,6 +204,7 @@ USB2SERIAL                       tinyAVR
   ```
 - **megaupdi**: The tool [megaupdi](https://pypi.org/project/megaupdi/) (`pip install megaupdi`) supports all AVRs with UPDI (tinyAVR 0/1/2, megaAVR 0, AVR Dx/Ex) and can be used in the same way.
 - **Web app**: Use the [AVR Serial UPDI Programmer web app](https://wagiminator.github.io/apps/serialupdi/). It can also set the clock and the fuses and only works in Chrome, Edge or Opera on a desktop computer.
+- **Native app**: Use the [AVR Serial UPDI Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/SerialUPDI) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 - **avrdude**: [AVRDUDE](https://github.com/avrdudes/avrdude) supports SerialUPDI with the programmer `serialupdi`.
 
 ## Notes and Tips
@@ -250,6 +251,7 @@ USB2SERIAL                       tinyAVR
 - [tinyupdi on PyPI](https://pypi.org/project/tinyupdi/)
 - [megaupdi on PyPI](https://pypi.org/project/megaupdi/)
 - [AVR Serial UPDI Programmer Web App](https://wagiminator.github.io/apps/serialupdi/)
+- [AVR Serial UPDI Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/SerialUPDI)
 - [AVR Programmers](https://github.com/wagiminator/AVR-Programmer)
 - [AVR Development Boards](https://github.com/wagiminator/AVR-Development-Boards)
 - [megaTinyCore](https://github.com/SpenceKonde/megaTinyCore)

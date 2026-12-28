@@ -227,6 +227,7 @@ USB2SERIAL                     megaAVR
   megaupdi -d atmega4808 -f <firmware>.bin -t 5000000
   ```
 - **Web app**: Use the [AVR Serial UPDI Programmer web app](https://wagiminator.github.io/apps/serialupdi/). It only works in Chrome, Edge or Opera on a desktop computer.
+- **Native app**: Use the [AVR Serial UPDI Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/SerialUPDI) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 - **avrdude**: [AVRDUDE](https://github.com/avrdudes/avrdude) supports SerialUPDI with the programmer `serialupdi`.
 
 Note: tinyupdi only supports the tinyAVR and cannot be used for the megaAVR 0-series.
@@ -255,6 +256,7 @@ Note: tinyupdi only supports the tinyAVR and cannot be used for the megaAVR 0-se
 - [VUSB-AVR](https://github.com/wagiminator/VUSB-AVR)
 - [megaupdi on PyPI](https://pypi.org/project/megaupdi/)
 - [AVR Serial UPDI Programmer Web App](https://wagiminator.github.io/apps/serialupdi/)
+- [AVR Serial UPDI Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/SerialUPDI)
 - [AVR Programmers](https://github.com/wagiminator/AVR-Programmer)
 - [MegaCoreX](https://github.com/MCUdude/MegaCoreX)
 - [Microchip: ATmega4808](https://www.microchip.com/en-us/product/ATmega4808)

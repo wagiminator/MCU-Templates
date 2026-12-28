@@ -173,6 +173,7 @@ Programmer                  ATtiny13/13A
   avrprog -B 10 -l 0x7a -H 0xfb
   ```
 - **Web app**: Use the [AVR ISP Programmer web app](https://wagiminator.github.io/apps/avrisp/). It only works in Chrome, Edge or Opera on a desktop computer.
+- **Native app**: Use the [AVR ISP Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/AVRISP) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 - **avrdude**: [AVRDUDE](https://github.com/avrdudes/avrdude) supports all common ISP programmers, e.g. `avrdude -c usbasp -p t13 -U flash:w:<firmware>.hex:i`.
 
 Circuits on PB0, PB1, PB2 and PB5 must not load the ISP signals too much during programming.
@@ -200,6 +201,7 @@ The template and the libraries were tested in the simulator [simavr](https://git
 - [MCU Flash Tools](https://github.com/wagiminator/MCU-Flash-Tools)
 - [avrprog on PyPI](https://pypi.org/project/avrprog/)
 - [AVR ISP Programmer Web App](https://wagiminator.github.io/apps/avrisp/)
+- [AVR ISP Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/AVRISP)
 - [AVR Programmers](https://github.com/wagiminator/AVR-Programmer)
 - [MicroCore](https://github.com/MCUdude/MicroCore)
 - [ATtiny85 template](https://github.com/wagiminator/MCU-Templates/tree/main/ATtiny85) (for more memory and USI, timer 1)

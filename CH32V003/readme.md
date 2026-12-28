@@ -200,6 +200,7 @@ There are several ways to upload the firmware:
   rvprog -f <firmware>.bin
   ```
 - **Web app**: Use the [WCH RISC-V Programmer web app](https://wagiminator.github.io/apps/rvprog/). It only works in Chrome, Edge or Opera on a desktop computer. On Linux, the udev rules mentioned above are required, on Windows the WinUSB driver for the WCH-LinkE (see above).
+- **Native app**: Use the [WCH RISC-V Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/RVProg) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 - **WCH-LinkUtility**: WCH offers the free but closed-source software [WCH-LinkUtility](https://www.wch.cn/downloads/WCH-LinkUtility_ZIP.html) for Windows. Select the "WCH-LinkRV" mode, open the *<firmware>.hex* file and upload it to the microcontroller.
 - **minichlink**: The open-source tool [minichlink](https://github.com/cnlohr/ch32v003fun/tree/master/minichlink) by Charles Lohr (CNLohr) can be used with Windows, Linux and Mac.
 
@@ -233,6 +234,7 @@ There are several ways to upload the firmware:
 - [MCU Flash Tools](https://github.com/wagiminator/MCU-Flash-Tools)
 - [rvprog on PyPI](https://pypi.org/project/rvprog/)
 - [WCH RISC-V Programmer Web App](https://wagiminator.github.io/apps/rvprog/)
+- [WCH RISC-V Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/RVProg)
 - [MCU Development Boards](https://github.com/wagiminator/Development-Boards)
 - [WCH: CH32V003 Product Page](https://www.wch-ic.com/products/CH32V003.html)
 - [WCH: CH32V003 Datasheet](https://www.wch-ic.com/downloads/CH32V003DS0_PDF.html)

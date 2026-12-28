@@ -168,10 +168,11 @@ The bootloader works as a USB HID device, so no driver is required (only the ude
   ```
 - **STC-ISP**: STC offers the free but closed-source software [STC-ISP](https://www.stcmicro.com/rjxz.html) for Windows.
 
-There is currently no web app for STC microcontrollers.
-
 ### Via UART Bootloader
 The chip can also be programmed via UART1 (P3.0/P3.1) with [stc8isp](https://pypi.org/project/stc8isp/) and a USB-to-serial converter (see the STC8H1K08 template). Since these are also the USB pins, this is rarely useful on USB boards.
+
+- **Web app**: Use the [STC ISP Programmer web app](https://wagiminator.github.io/apps/stcisp/). It only works in Chrome, Edge or Opera on a desktop computer.
+- **Native app**: Use the [STC ISP Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/STCISP) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 
 ## Notes and Tips
 - The template uses `F_CPU` = 24MHz by default. The internal oscillator is trimmed to this value during upload (`-t` option).
@@ -186,6 +187,8 @@ The chip can also be programmed via UART1 (P3.0/P3.1) with [stc8isp](https://pyp
 - [MCU Flash Tools](https://github.com/wagiminator/MCU-Flash-Tools)
 - [stc8usb on PyPI](https://pypi.org/project/stc8usb/)
 - [stc8isp on PyPI](https://pypi.org/project/stc8isp/)
+- [STC ISP Programmer Web App](https://wagiminator.github.io/apps/stcisp/)
+- [STC ISP Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/STCISP)
 - [MCU Development Boards](https://github.com/wagiminator/Development-Boards)
 - [STC: STC8H8K64U Product Page](https://stcmicro.com/stc/stc8h8k64u.html)
 - [STC-ISP Software](https://www.stcmicro.com/rjxz.html)

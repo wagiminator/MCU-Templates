@@ -230,6 +230,7 @@ Programmer                  ATmega
   avrprog -B 10 -l 0xe2 -H 0xd9 -E 0xfd
   ```
 - **Web app**: Use the [AVR ISP Programmer web app](https://wagiminator.github.io/apps/avrisp/). It only works in Chrome, Edge or Opera on a desktop computer.
+- **Native app**: Use the [AVR ISP Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/AVRISP) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 - **avrdude**: [AVRDUDE](https://github.com/avrdudes/avrdude) supports all common ISP programmers, e.g. `avrdude -c usbasp -p m328p -U flash:w:<firmware>.hex:i`.
 
 ### Via Arduino Bootloader (Arduino Uno, Nano, Pro Mini)
@@ -263,6 +264,7 @@ The V-USB libraries were tested in the simulator [simavr](https://github.com/bus
 - [MCU Flash Tools](https://github.com/wagiminator/MCU-Flash-Tools)
 - [avrprog on PyPI](https://pypi.org/project/avrprog/)
 - [AVR ISP Programmer Web App](https://wagiminator.github.io/apps/avrisp/)
+- [AVR ISP Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/AVRISP)
 - [AVR Programmers](https://github.com/wagiminator/AVR-Programmer)
 - [AVR Development Boards](https://github.com/wagiminator/AVR-Development-Boards)
 - [MiniCore](https://github.com/MCUdude/MiniCore)

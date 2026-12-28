@@ -211,6 +211,7 @@ Programmer                  ATtiny25/45/85
   avrprog -B 10 -l 0xe2 -H 0xdd -E 0xff
   ```
 - **Web app**: Use the [AVR ISP Programmer web app](https://wagiminator.github.io/apps/avrisp/). It only works in Chrome, Edge or Opera on a desktop computer.
+- **Native app**: Use the [AVR ISP Programmer native app](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/AVRISP) for Linux, Windows and macOS. It has a graphical user interface and needs neither Python nor a browser.
 - **avrdude**: [AVRDUDE](https://github.com/avrdudes/avrdude) supports all common ISP programmers, e.g. `avrdude -c usbasp -p t85 -U flash:w:<firmware>.hex:i`.
 
 Circuits on PB0, PB1, PB2 and PB5 must not load the ISP signals too much during programming.
@@ -244,6 +245,7 @@ The V-USB libraries were tested with a simulated low-speed USB host at bit level
 - [MCU Flash Tools](https://github.com/wagiminator/MCU-Flash-Tools)
 - [avrprog on PyPI](https://pypi.org/project/avrprog/)
 - [AVR ISP Programmer Web App](https://wagiminator.github.io/apps/avrisp/)
+- [AVR ISP Programmer Native App](https://github.com/wagiminator/MCU-Flash-Tools/tree/main/native_apps/AVRISP)
 - [AVR Programmers](https://github.com/wagiminator/AVR-Programmer)
 - [AVR Development Boards](https://github.com/wagiminator/AVR-Development-Boards)
 - [ATTinyCore](https://github.com/SpenceKonde/ATTinyCore)
